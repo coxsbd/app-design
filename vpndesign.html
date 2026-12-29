@@ -1,0 +1,1782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASADUL V2RAY — app design set</title>
+<style>
+/* live drift, matching the app: back 22 s, front 14 s, opposite directions */
+@keyframes driftBack{from{transform:translateX(0)}to{transform:translateX(-18px)}}
+@keyframes driftFront{from{transform:translateX(0)}to{transform:translateX(26px)}}
+.waves path:nth-child(1),
+.listwave path:nth-child(1),
+.homewave path:nth-child(1){animation:driftBack 22s ease-in-out infinite alternate}
+.waves path:nth-child(2),.waves path:nth-child(3),
+.listwave path:nth-child(2),.listwave path:nth-child(3),
+.homewave path:nth-child(2),.homewave path:nth-child(3){animation:driftFront 16s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){
+  .waves path,.listwave path,.homewave path{animation:none}
+}
+/* slow colour shift, mirroring WaveBandView (peak-to-peak 16deg, 26 s) */
+@keyframes hueDrift{from{filter:hue-rotate(-8deg)}to{filter:hue-rotate(8deg)}}
+.waves,.listwave,.homewave{animation:hueDrift 26s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){
+  .waves,.listwave,.homewave{animation:none}
+}
+
+.legend{margin-top:26px;border-top:1px solid rgba(255,255,255,.12);padding-top:20px}
+.legend .lt{font-size:13px;font-weight:800;color:#fff;margin-bottom:12px;letter-spacing:.3px}
+.legend .lrow{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.legend img{border-radius:10px;display:block;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.legend ul{margin:0;padding-left:18px;font-size:12.5px;color:#B3A9DA;line-height:2}
+.legend b{font-weight:800}
+/* protocol badges + latency */
+.badge.vl{background:#F1EAFF;color:#8B2BE2}
+.badge.vm{background:#E7EEFF;color:#2F62D8}
+.badge.tj{background:#FBE9FE;color:#A21CAF}
+.badge.ss{background:#FEF3C7;color:#9A5B00}
+.badge.hy{background:#DFF3F9;color:#0E7490}
+.badge.ov{background:#E8E7FD;color:#4338CA}
+.ms{font-size:11px;font-weight:800;flex:none;margin-left:6px}
+.ms.good{color:#167E3C}
+.ms.mid{color:#9A5B00}
+.ms.bad{color:#B91C1C}
+/* motion study */
+.motion{max-width:1780px;margin:56px auto 0;padding:0 4px}
+.motion h2{margin:0 0 6px;font-size:18px;font-weight:800}
+.motion p{margin:0 0 18px;font-size:12.5px;color:#9C93C4}
+.motion .strip{display:flex;gap:22px;flex-wrap:wrap}
+.motion .fr{width:300px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.motion .fr .frame{position:relative;height:64px;background:#F7F5FF}
+.motion .fr .frame svg{position:absolute;left:0;bottom:0;width:100%;height:72px}
+.motion .fr .lbl{
+  display:flex;justify-content:space-between;align-items:center;padding:8px 11px;
+  font-size:11px;color:#1E1550;font-weight:700;border-top:1px solid #EFEBFA}
+.motion .fr .lbl span{color:#8B7FC0;font-weight:600}
+</style>
+<style>
+:root{
+  --navy:#1E1550; --ink:#2B2170; --muted:#6B6485; --faint:#736995;
+  --purple:#7B2CF5; --violet:#8B2BE2; --magenta:#C13BFF; --blue:#3967FF;
+  --bg:#F7F5FF; --card:#FFFFFF; --line:#EFEBFA; --field:#F6F4FC;
+  --shadow:0 6px 18px rgba(90,60,200,.10);
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{
+  margin:0;padding:40px 20px 60px;background:#151129;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.pagehead{text-align:center;margin-bottom:34px}
+.pagehead h1{margin:0 0 8px;font-size:24px;font-weight:800;letter-spacing:.3px}
+.pagehead p{margin:0;color:#9C93C4;font-size:13.5px}
+.wrap{display:flex;gap:34px;justify-content:center;align-items:flex-start;flex-wrap:wrap;max-width:1780px;margin:0 auto}
+figure{margin:0;width:390px}
+figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;letter-spacing:.4px}
+.phone{
+  position:relative;width:390px;height:844px;border-radius:34px;overflow:hidden;
+  background:#fff;box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);
+  color:var(--navy);display:flex;flex-direction:column;
+}
+/* status bar */
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:26px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 16px;font-size:10.5px;font-weight:600;z-index:30;
+  color:var(--navy);
+}
+.statusbar.on-dark{color:#fff}
+.statusbar .right{display:flex;gap:5px;align-items:center}
+.statusbar .dot{width:13px;height:8px;border-radius:2px;background:currentColor;opacity:.85}
+/* generic */
+.muted{color:var(--muted)}
+.tiny{font-size:10.5px}
+.pill{border-radius:999px}
+.ico{width:20px;height:20px;flex:none;display:block}
+.chev{width:16px;height:16px;color:#8B7FC0;flex:none}
+/* ============ 1. LOGIN ============ */
+.hero{height:238px;background:url(assets/login_hero.png) center/cover no-repeat;position:relative;flex:none}
+.logo-mark{
+  position:absolute;left:50%;top:84px;transform:translateX(-50%);
+  width:104px;height:104px;border-radius:26px;overflow:hidden;
+  background:linear-gradient(145deg,#8B2BE2 0%,#5B2BE2 45%,#2F49E8 100%);
+  box-shadow:0 12px 26px rgba(70,30,180,.42),inset 0 1px 0 rgba(255,255,255,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1.5px solid rgba(255,255,255,.25);
+}
+.logo-mark .rk{width:34px;height:34px;color:#fff}
+.logo-mark .wm{margin-top:2px;font-size:12px;font-weight:900;letter-spacing:.6px;color:#fff;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.logo-mark .wm b{display:block;font-size:11px;letter-spacing:1.4px;color:#C9D6FF}
+.sheet{flex:1;background:#fff;border-radius:26px 26px 0 0;margin-top:-20px;position:relative;
+  padding:26px 22px 0;display:flex;flex-direction:column;z-index:2}
+.sheet h1{margin:0;text-align:center;font-size:27px;font-weight:800;letter-spacing:-.2px;color:var(--navy)}
+.sheet h1 em{color:var(--violet);font-style:normal}
+.sheet .sub{margin:8px 0 0;text-align:center;font-size:12.5px;color:#5F587C}
+.sheet .sub b{color:var(--violet);font-weight:700}
+.divline{display:flex;align-items:center;justify-content:center;gap:9px;margin:16px 0 18px;color:#B9B0DA}
+.divline i{display:block;width:44px;height:1.5px;background:#DED8F3}
+.divline span{font-size:12px;font-weight:800;color:#8B7FC0;letter-spacing:1px;transform:skewX(-12deg)}
+.field{
+  height:56px;border-radius:16px;background:var(--field);border:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;padding:0 15px;margin-bottom:12px;
+}
+.field .lead{width:34px;height:34px;border-radius:50%;background:#EDE7FC;display:grid;place-items:center;flex:none}
+.field .lead svg{width:17px;height:17px;color:var(--purple)}
+.field input{border:0;background:none;outline:none;flex:1;font-size:13.5px;color:var(--navy);font-family:inherit}
+.field input::placeholder{color:var(--faint)}
+.field .trail{color:#8B7FC0}
+.row-between{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 20px}
+.remember{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3A3260;font-weight:600}
+.check{width:17px;height:17px;border-radius:5px;background:linear-gradient(140deg,#8B2BE2,#3967FF);display:grid;place-items:center}
+.check svg{width:11px;height:11px;color:#fff}
+.forgot{font-size:12.5px;font-weight:700;color:var(--violet);text-decoration:none}
+.btn-login{
+  height:58px;border-radius:29px;border:0;width:100%;cursor:pointer;
+  background:linear-gradient(95deg,#8B2BE2 0%,#6B2BEA 40%,#3967FF 100%);
+  color:#fff;font-size:16px;font-weight:900;letter-spacing:1.2px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 12px 26px rgba(90,45,200,.38);
+}
+.btn-login svg{width:19px;height:19px}
+.chips{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.chip{display:flex;align-items:center;gap:6px;background:#F4F1FD;border-radius:11px;padding:9px 11px;
+  font-size:11.5px;font-weight:700;color:#3A2E6E}
+.chip svg{width:14px;height:14px;color:var(--purple)}
+.footnote{margin-top:auto;padding-bottom:52px;text-align:center;position:relative;z-index:3}
+.footnote .brand{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--violet)}
+.footnote .tag{font-size:10px;color:#797199;font-style:italic;margin-top:3px}
+.waves{position:absolute;left:-6%;right:-6%;bottom:0;height:74px;z-index:1;pointer-events:none}
+/* ============ shared list header ============ */
+.lhead{
+  flex:none;padding:34px 18px 18px;position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#7B2CF5 0%,#8B2BE2 45%,#A63BFF 100%);
+  color:#fff;
+}
+.lhead .bar{display:flex;align-items:center;gap:12px}
+.circ{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;flex:none}
+.circ svg{width:18px;height:18px;color:#fff}
+.lhead h2{margin:0;font-size:25px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+.lhead h2 .thin{font-weight:800}
+.lhead .sub2{margin:3px 0 0;font-size:11.5px;color:rgba(255,255,255,.86)}
+.lhead .art{position:absolute;right:8px;top:26px;width:96px;height:96px;opacity:.95}
+.body{flex:1;background:var(--bg);position:relative;padding:16px 14px 0;overflow:hidden}
+.search{
+  height:48px;border-radius:26px;background:#fff;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:10px;padding:0 16px;margin-bottom:14px;
+}
+.search svg{width:18px;height:18px;color:var(--purple)}
+.search span{font-size:13px;color:var(--faint)}
+.segment{display:flex;gap:8px;margin-bottom:14px}
+.segment .seg{flex:1;height:46px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:13.5px;font-weight:800;background:#EFEBFA;color:#4A3F7A}
+.segment .seg svg{width:16px;height:16px}
+.segment .seg.on{background:linear-gradient(95deg,#8B2BE2,#6B2BEA);color:#fff;box-shadow:0 8px 18px rgba(110,45,220,.32)}
+/* list rows */
+.rows{display:flex;flex-direction:column;gap:10px}
+.item{
+  background:#fff;border-radius:18px;box-shadow:var(--shadow);display:flex;align-items:center;
+  gap:12px;padding:12px 14px;position:relative;overflow:hidden;
+}
+.item:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,#8B2BE2,#C13BFF)}
+.flag{width:42px;height:42px;border-radius:50%;flex:none;position:relative;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.item .txt{flex:1;min-width:0}
+.item .name{font-size:14.5px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:6px;line-height:1.2}
+.num{width:17px;height:17px;border-radius:5px;background:linear-gradient(140deg,#8B2BE2,#3967FF);color:#fff;
+  font-size:10px;font-weight:800;display:grid;place-items:center;flex:none}
+.item .sub3{font-size:11px;color:#797199;margin-top:3px;display:flex;align-items:center;gap:5px}
+.item .sub3 .cy{color:#28B6E8;font-weight:700}
+.item .sub3 svg{width:12px;height:12px;color:#C9A24B}
+.go{width:30px;height:30px;border-radius:50%;background:#F3EFFD;display:grid;place-items:center;flex:none}
+.go svg{width:15px;height:15px;color:#8B2BE2}
+.badge{font-size:10px;font-weight:800;padding:5px 9px;border-radius:8px;letter-spacing:.4px;flex:none}
+.badge.ovpn{background:#E7EEFF;color:#2F62D8}
+.badge.auto{background:#DFF7E6;color:#167E3C}
+.greendot{width:7px;height:7px;border-radius:50%;background:#25C05B;flex:none}
+.listwave{position:absolute;left:-6%;right:-6%;bottom:0;height:56px;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <h1>ASADUL V2RAY — complete design set</h1>
+  <p>Fifteen screens · one design system · live wave motion</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-user" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.1 0-7 2.1-7 4.8V21h14v-2.2C19 16.1 16.1 14 12 14Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1Zm2 0h6V8a3 3 0 0 0-6 0v2Zm3 4a1.7 1.7 0 0 0-.8 3.2V19h1.6v-1.8A1.7 1.7 0 0 0 12 14Z"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path fill="currentColor" d="M2 3.3 3.3 2l18.7 18.7-1.3 1.3-3.1-3.1A12 12 0 0 1 12 20C6.5 20 2.7 16.4 1 12a13 13 0 0 1 4.2-5.3L2 3.3ZM12 6c5.5 0 9.3 3.6 11 6-1 1.4-2.6 3-4.8 4.2l-2.6-2.6A4 4 0 0 0 10.4 8L8.1 5.7C9.3 6 10.6 6 12 6Zm0 3.5 2.2 2.2A2.2 2.2 0 0 1 12 9.5Z"/></symbol>
+  <symbol id="i-chev-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M15 19 8 12l7-7"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M10 17 15 12 10 7M15 12H4M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 2 4 13h6l-1.5 9L20 10h-6.8l.3-8Z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path fill="none" stroke="currentColor" stroke-width="1.9" d="M3.5 9h17M3.5 15h17M12 3c2.5 2.5 3.6 5.6 3.6 9s-1.1 6.5-3.6 9c-2.5-2.5-3.6-5.6-3.6-9S9.5 5.5 12 3Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22a2.6 2.6 0 0 0 2.5-2h-5A2.6 2.6 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.4-6.8V3a1.6 1.6 0 1 0-3.2 0v1.2A7 7 0 0 0 5 11v5l-1.6 1.6V19h17.2v-1.4L19 16Z"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path fill="currentColor" d="M14.6 2.2c3.2.4 5.3 1.3 7.2 3.2 1.9 1.9 2.8 4 3.2 7.2-1.5 2-3.5 3.4-5.9 3.4l-2.2 2.2-2.6-2.6-3.4-3.4-2.6-2.6L10.5 8c0-2.4 1.4-4.4 3.4-5.9ZM8.9 13.1l2 2c-.6 1.5-1.6 2.6-3.2 3.3-1.2.5-2.7.6-4.4.4.3-1.7.7-3.1 1.6-4.2.9-1 2.1-1.6 4-1.5Z"/><circle cx="16.2" cy="8.2" r="1.9" fill="#fff" opacity=".85"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v4H2V5a2 2 0 0 1 2-2Zm-2 8h20v4H2v-4Zm0 6h20v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2Z"/><circle cx="5.5" cy="6" r="1" fill="#fff"/><circle cx="5.5" cy="13" r="1" fill="#fff"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 10 5-10 5L2 7l10-5Zm7.3 9.4L22 13l-10 5-10-5 2.7-1.6L12 15l7.3-3.6ZM22 17l-10 5-10-5 2.7-1.6L12 19l7.3-3.6L22 17Z" opacity=".95"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path fill="currentColor" d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm12 7v10H5V9h14Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7.5V12l3.2 2"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M4 19h16"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8.4A3.6 3.6 0 1 0 12 15.6 3.6 3.6 0 0 0 12 8.4Zm9 3.6c0 .5 0 1-.1 1.5l2 1.6-1.9 3.3-2.4-1a8 8 0 0 1-2.6 1.5l-.4 2.6h-3.8l-.4-2.6a8 8 0 0 1-2.6-1.5l-2.4 1L2.5 15l2-1.6a10 10 0 0 1 0-3L2.5 8.8 4.4 5.5l2.4 1A8 8 0 0 1 9.4 5l.4-2.5h3.8l.4 2.5a8 8 0 0 1 2.6 1.5l2.4-1 1.9 3.3-2 1.6c.1.5.1 1 .1 1.6Z"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 18a9 9 0 1 1 16 0"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m12 14 4-4"/><circle cx="12" cy="15" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M4 7h13M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7"/></symbol>
+
+    <!-- wave gradients: bottom-left to top-right, matching the header angle (315deg) -->
+    <linearGradient id="wg-p1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8B2BE2" stop-opacity=".85"/><stop offset="1" stop-color="#C13BFF" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="wg-p2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C13BFF" stop-opacity=".62"/><stop offset="1" stop-color="#7B2CF5" stop-opacity=".62"/></linearGradient>
+    <linearGradient id="wg-p3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5B2BE2" stop-opacity=".92"/><stop offset="1" stop-color="#8B2BE2" stop-opacity=".92"/></linearGradient>
+    <linearGradient id="wg-b1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2F62D8" stop-opacity=".85"/><stop offset="1" stop-color="#37D6F5" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="wg-b2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3E8BFF" stop-opacity=".55"/><stop offset="1" stop-color="#37D6F5" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="wg-b3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2F62D8" stop-opacity=".92"/><stop offset="1" stop-color="#3E8BFF" stop-opacity=".92"/></linearGradient>
+    <linearGradient id="wg-t1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0B7F60" stop-opacity=".85"/><stop offset="1" stop-color="#1FC79A" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="wg-t2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#12A87E" stop-opacity=".65"/><stop offset="1" stop-color="#1FC79A" stop-opacity=".65"/></linearGradient>
+    <linearGradient id="wg-t3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0B7F60" stop-opacity=".9"/><stop offset="1" stop-color="#12A87E" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="wg-a1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF8A00" stop-opacity=".85"/><stop offset="1" stop-color="#FFC24B" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="wg-a2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFA53B" stop-opacity=".55"/><stop offset="1" stop-color="#FF6FA8" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="wg-a3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF8A00" stop-opacity=".92"/><stop offset="1" stop-color="#FFA53B" stop-opacity=".92"/></linearGradient>
+</defs></svg>
+<style>
+/* ============ 3. HOME ============ */
+.home{background:var(--bg);position:relative;flex:1;padding:0 0 0;overflow:hidden}
+.home .map{position:absolute;left:-6%;top:120px;width:112%;opacity:.55;pointer-events:none}
+.hhead{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;
+  padding:34px 16px 8px}
+.hhead .left{display:flex;align-items:center;gap:10px}
+.tile{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#8B2BE2,#5B2BE2 60%,#2F49E8);box-shadow:0 8px 18px rgba(90,40,200,.32)}
+.tile svg{width:22px;height:22px;color:#fff}
+.hhead .t1{font-size:19px;font-weight:900;letter-spacing:.2px;color:var(--navy);line-height:1.1}
+.hhead .t2{font-size:10.5px;color:#7E76A0;margin-top:2px}
+.bellbtn{width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;position:relative}
+.bellbtn svg{width:19px;height:19px;color:var(--violet)}
+.bellbtn i{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#FF3B5C;border:1.5px solid #fff}
+.confcard{margin:12px 16px 0;border-radius:22px;padding:13px 14px 10px;position:relative;overflow:hidden;
+  background:linear-gradient(115deg,#5B2BE2 0%,#8B2BE2 45%,#B03BFF 100%);
+  box-shadow:0 14px 30px rgba(90,40,200,.35);color:#fff;z-index:2}
+.confcard .top{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700}
+.confcard .top .l{display:flex;align-items:center;gap:6px}
+.confcard .top .r{display:flex;align-items:center;gap:5px;opacity:.95;font-weight:600}
+.confcard .top .r svg{width:13px;height:13px}
+.dotsrow{display:flex;gap:3px;margin:9px 0 10px;opacity:.95}
+.dotsrow i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.55)}
+.dotsrow i:nth-child(3n){background:#FFC24B}
+.dotsrow i:nth-child(4n){background:#3EE0A0}
+.dotsrow i:nth-child(5n){background:rgba(255,255,255,.3)}
+.stats{display:flex;align-items:center}
+.stats .col{flex:1;display:flex;align-items:center;gap:8px;padding:2px 0}
+.stats .col+.col{border-left:1px solid rgba(255,255,255,.22);padding-left:10px}
+.stats .ic{width:27px;height:27px;border-radius:9px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.stats .ic svg{width:14px;height:14px;color:#fff}
+.stats .v{font-size:12.5px;font-weight:800;line-height:1.1}
+.stats .k{font-size:9px;opacity:.85;margin-top:2px}
+.wcard{margin:10px 16px 0;background:#fff;border-radius:18px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:11px;padding:11px 13px;position:relative;z-index:2}
+.wcard .ic2{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg,#8B2BE2,#5B2BE2)}
+.wcard .ic2 svg{width:19px;height:19px;color:#fff}
+.wcard .nm{font-size:13.5px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:6px}
+.wcard .sb{font-size:10.5px;color:#797199;margin-top:2px}
+.connectbox{position:relative;height:216px;margin:6px 0 0;display:grid;place-items:center;z-index:2}
+.ring{position:absolute;border-radius:50%;border:2px solid transparent;
+  background:linear-gradient(140deg,rgba(139,43,226,.75),rgba(62,107,255,.55),rgba(193,59,255,.75)) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.ring.r1{width:196px;height:196px;opacity:.55}
+.ring.r2{width:172px;height:172px;opacity:.8}
+.cbtn{width:146px;height:146px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(120% 120% at 30% 20%,#A63BFF 0%,#8B2BE2 40%,#6B2BEA 70%,#4B2BD8 100%);
+  color:#fff;box-shadow:0 18px 40px rgba(100,40,210,.45),inset 0 2px 0 rgba(255,255,255,.35)}
+.cbtn .in{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cbtn svg{width:34px;height:34px}
+.cbtn span{font-size:15px;font-weight:800;letter-spacing:.3px}
+.sidelines{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
+.sidelines.l{left:12px}.sidelines.r{right:12px}
+.sidelines i{display:block;height:3px;border-radius:2px;background:linear-gradient(90deg,#C9B6F7,#8B2BE2)}
+.sidelines.l i:nth-child(1){width:26px}.sidelines.l i:nth-child(2){width:16px}.sidelines.l i:nth-child(3){width:9px}
+.sidelines.r i:nth-child(1){width:9px}.sidelines.r i:nth-child(2){width:16px}.sidelines.r i:nth-child(3){width:26px}
+.expiry{margin:0 16px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:11px 13px;
+  display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.expiry .l{display:flex;align-items:center;gap:10px}
+.expiry .tl{width:38px;height:38px;border-radius:12px;background:#F1EAFF;display:grid;place-items:center;flex:none}
+.expiry .tl svg{width:19px;height:19px;color:var(--violet)}
+.expiry .k{font-size:10px;color:#797199}
+.expiry .v{font-size:15px;font-weight:900;color:var(--navy);margin-top:1px}
+.expiry .days{display:flex;align-items:center;gap:5px;background:#EFE9FC;border-radius:14px;padding:8px 11px;
+  font-size:11px;font-weight:800;color:#5B2BE2}
+.expiry .days svg{width:13px;height:13px}
+.statuspill{margin:10px 16px 0;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(95deg,#2A0F55,#3B1468);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.5px;
+  box-shadow:0 10px 22px rgba(40,10,90,.28);position:relative;z-index:2}
+.statuspill .d{width:8px;height:8px;border-radius:50%;background:#25C05B;box-shadow:0 0 0 3px rgba(37,192,91,.25)}
+.quick{display:flex;gap:8px;margin:10px 16px 0;position:relative;z-index:2}
+.quick .q{flex:1;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:11px 4px 9px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;color:#5C527F}
+.quick .q svg{width:19px;height:19px}
+.quick .q span{font-size:10px;font-weight:800}
+.quick .q.on{background:linear-gradient(150deg,#8B2BE2,#5B2BE2);color:#fff;box-shadow:0 12px 26px rgba(110,45,220,.35)}
+.homewave{position:absolute;left:-6%;right:-6%;bottom:0;height:72px;z-index:1;pointer-events:none}
+/* flags */
+.flag.ao{background:linear-gradient(180deg,#C8102E 50%,#111 50%)}
+.flag.cg{background:linear-gradient(135deg,#009543 0 34%,#FBDE4A 34% 66%,#DC241F 66%)}
+.flag.ke{background:linear-gradient(180deg,#111 0 33%,#BB0000 33% 66%,#006600 66%)}
+.flag.mg{background:linear-gradient(90deg,#fff 0 33%,#FC3D32 33% 66%,#007E3A 66%)}
+.flag.tz{background:linear-gradient(135deg,#1EB53A 0 34%,#111 34% 42%,#FCD116 42% 48%,#111 48% 56%,#00A3DD 56%)}
+.flag.ug{background:repeating-linear-gradient(180deg,#111 0 14.2%,#FCDC04 14.2% 28.4%,#D90000 28.4% 42.6%)}
+.flag.us{background:repeating-linear-gradient(180deg,#B22234 0 7.7%,#fff 7.7% 15.4%)}
+.flag.us:after{content:"";position:absolute;left:0;top:0;width:54%;height:54%;background:#3C3B6E}
+</style>
+
+<div class="wrap">
+
+<!-- ================= 1 · LOGIN ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar"><span>1:08</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>5%</span></span></div>
+
+    <div class="hero">
+      <div class="logo-mark">
+        <svg class="rk"><use href="#i-rocket"/></svg>
+        <div class="wm">ASADUL<b>V2RAY</b></div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <h1>Welcome Back</h1>
+      <p class="sub">Sign in with your <b>ASADUL</b> account to continue</p>
+      <div class="divline"><i></i><span>//</span><i></i></div>
+
+      <div class="field">
+        <span class="lead"><svg><use href="#i-user"/></svg></span>
+        <input placeholder="Enter username" readonly>
+        <svg class="chev trail"><use href="#i-chev-down"/></svg>
+      </div>
+
+      <div class="field">
+        <span class="lead"><svg><use href="#i-lock"/></svg></span>
+        <input placeholder="Enter password" readonly>
+        <svg class="chev trail"><use href="#i-eye-off"/></svg>
+      </div>
+
+      <div class="row-between">
+        <span class="remember"><span class="check"><svg><use href="#i-check"/></svg></span>Remember me</span>
+        <a class="forgot" href="#">Forgot Password?</a>
+      </div>
+
+      <button class="btn-login"><svg><use href="#i-login"/></svg>LOG IN</button>
+
+      <div class="chips">
+        <span class="chip"><svg><use href="#i-shield"/></svg>Encrypted</span>
+        <span class="chip"><svg><use href="#i-bolt"/></svg>Fast</span>
+        <span class="chip"><svg><use href="#i-globe"/></svg>Global</span>
+      </div>
+
+      <div class="footnote">
+        <div class="brand">— ASADUL V2RAY —</div>
+        <div class="tag">Connect Anywhere, Anytime</div>
+      </div>
+
+      <svg class="waves" viewBox="0 0 390 74" preserveAspectRatio="none">
+        <path d="M0 46c70-26 120 8 196 4s124-30 194-8v32H0z" fill="url(#wg-p1)"/>
+        <path d="M0 58c64-18 128 10 198 6s130-22 192-4v14H0z" fill="url(#wg-p2)"/>
+        <path d="M0 66c80-14 132 8 202 4s122-14 188-2v6H0z" fill="url(#wg-p3)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>1 · Login</figcaption>
+</figure>
+
+<!-- ================= 2 · SELECT TWEAKS ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:04</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>5%</span></span></div>
+
+    <div class="lhead">
+      <div class="bar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <div>
+          <h2>Select <span class="thin">Tweaks</span></h2>
+          <p class="sub2">Choose the tweaks matches your connection</p>
+        </div>
+      </div>
+      <svg class="art" style="right:2px;top:30px;opacity:.9"><use href="#i-rocket"/></svg>
+    </div>
+
+    <div class="body">
+      <div class="search"><svg><use href="#i-search"/></svg><span>Search by name or type</span></div>
+
+      <div class="segment">
+        <div class="seg on"><svg><use href="#i-menu"/></svg>Recommended</div>
+        <div class="seg"><svg><use href="#i-globe"/></svg>All Networks</div>
+      </div>
+
+      <div class="rows">
+        <div class="item">
+          <span class="flag ao"></span>
+          <div class="txt">
+            <div class="name">Angola 🇦🇴 | Africell FR.[2026] <span class="num">1</span><svg style="width:13px;height:13px;color:#F5A623"><use href="#i-bolt"/></svg></div>
+            <div class="sub3">Free Unlimited Internet Enjoy <span class="cy">🌐</span><svg><use href="#i-bolt"/></svg></div>
+          </div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag ao"></span>
+          <div class="txt">
+            <div class="name">Angola 🇦🇴 | Africell FR.[2026] <span class="num">2</span></div>
+            <div class="sub3">Free Unlimited Internet Enjoy <span class="cy">🌐</span><svg><use href="#i-bolt"/></svg></div>
+          </div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag cg"></span>
+          <div class="txt">
+            <div class="name">Congo | Airtel <span class="num">1</span></div>
+            <div class="sub3">Vollam VPN</div>
+          </div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag ke"></span>
+          <div class="txt">
+            <div class="name">Kenya | Airtel Network <span class="num">1</span></div>
+            <div class="sub3">Unlimited Internet <span class="cy">🌐</span></div>
+          </div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag mg"></span>
+          <div class="txt">
+            <div class="name">Madagascar | Airtel <span class="num">1</span></div>
+            <div class="sub3">Vollam VPN</div>
+          </div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag mg"></span>
+          <div class="txt">
+            <div class="name">Madagascar | Airtel Tv Bundle <span class="num">1</span></div>
+            <div class="sub3">Tv Bundle Working</div>
+          </div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag tz"></span>
+          <div class="txt">
+            <div class="name">Tanzania | Airtel FR <span class="num">1</span>
+              <svg style="width:13px;height:13px;color:#25C05B"><use href="#i-check"/></svg></div>
+            <div class="sub3">Free Unlimited Internet Enjoy <span class="cy">🌐</span><svg><use href="#i-bolt"/></svg></div>
+          </div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag ug"></span>
+          <div class="txt">
+            <div class="name">Uganda | Airtel TV Data Unlock <span class="num">1</span></div>
+            <div class="sub3">Vollam VPN</div>
+          </div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+      </div>
+
+      <svg class="listwave" viewBox="0 0 390 56" preserveAspectRatio="none">
+        <path d="M0 34c66-18 118 10 190 6s130-24 200-6v22H0z" fill="url(#wg-p1)"/>
+        <path d="M0 44c70-12 120 8 196 4s128-12 194 0v8H0z" fill="url(#wg-p2)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>2 · Select Tweaks</figcaption>
+</figure>
+<!-- ================= 3 · HOME / CONNECT ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar"><span>12:53</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="home">
+      <img class="map" src="assets/map_dots.png" alt="">
+
+      <div class="hhead">
+        <div class="left">
+          <span class="tile"><svg><use href="#i-rocket"/></svg></span>
+          <div>
+            <div class="t1">ASADUL V2RAY</div>
+            <div class="t2">Fast • Secure • Unlimited</div>
+          </div>
+        </div>
+        <span class="bellbtn"><svg><use href="#i-bell"/></svg><i></i></span>
+      </div>
+
+      <div class="confcard">
+        <div class="stats">
+          <div class="col">
+            <span class="ic"><svg><use href="#i-dl"/></svg></span>
+            <div><div class="v">0 B/s</div><div class="k">Download</div></div>
+          </div>
+          <div class="col">
+            <span class="ic"><svg><use href="#i-clock"/></svg></span>
+            <div><div class="v">00:00:00</div><div class="k">Conn. Time</div></div>
+          </div>
+          <div class="col">
+            <span class="ic"><svg><use href="#i-up"/></svg></span>
+            <div><div class="v">0 B/s</div><div class="k">Upload</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wcard">
+        <span class="ic2"><svg><use href="#i-bolt"/></svg></span>
+        <div style="flex:1">
+          <div class="nm">Auto Select Server <span class="greendot"></span></div>
+          <div class="sb">Matching Servers: 13</div>
+        </div>
+        <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+      </div>
+
+      <div class="wcard">
+        <span class="ic2"><svg><use href="#i-layers"/></svg></span>
+        <div style="flex:1">
+          <div class="nm">Auto Select Payload <span class="greendot"></span></div>
+          <div class="sb">Matching payloads: 6</div>
+        </div>
+        <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+      </div>
+
+      <div class="connectbox">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="sidelines l"><i></i><i></i><i></i></span>
+        <span class="sidelines r"><i></i><i></i><i></i></span>
+        <div class="cbtn"><div class="in"><svg><use href="#i-rocket"/></svg><span>Connect</span></div></div>
+      </div>
+
+      <div class="expiry">
+        <div class="l">
+          <span class="tl"><svg><use href="#i-calendar"/></svg></span>
+          <div><div class="k">Account expiry</div><div class="v">2027-02-24</div></div>
+        </div>
+        <span class="days"><svg><use href="#i-clock"/></svg>62 days left</span>
+      </div>
+
+      <div class="statuspill"><span class="d"></span>STATUS :&nbsp; Disconnected</div>
+
+      <div class="quick">
+        <div class="q on"><svg><use href="#i-gear"/></svg><span>Config</span></div>
+        <div class="q"><svg><use href="#i-speed"/></svg><span>Speed</span></div>
+        <div class="q"><svg><use href="#i-gear"/></svg><span>Settings</span></div>
+        <div class="q"><svg><use href="#i-user"/></svg><span>Account</span></div>
+      </div>
+
+      <svg class="homewave" viewBox="0 0 390 72" preserveAspectRatio="none">
+        <path d="M0 30c70-16 124 12 196 6s126-20 194-4v40H0z" fill="url(#wg-p1)"/>
+        <path d="M0 42c74-12 126 10 198 4s124-10 192 2v24H0z" fill="url(#wg-p2)"/>
+        <path d="M0 54c80-10 130 8 202 2s120-6 188 2v14H0z" fill="url(#wg-p3)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>3 · Home / Connect</figcaption>
+</figure>
+
+<!-- ================= 4 · SELECT SERVER ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:04</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>5%</span></span></div>
+
+    <div class="lhead">
+      <div class="bar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <span class="circ" style="background:rgba(255,255,255,.28)"><svg><use href="#i-bolt"/></svg></span>
+        <div>
+          <h2>Select <span class="thin">Server</span></h2>
+          <p class="sub2">Choose a fast and available server</p>
+        </div>
+      </div>
+      <svg class="art" style="width:82px;height:82px;right:10px;top:34px;opacity:.85"><use href="#i-server"/></svg>
+    </div>
+
+    <div class="body">
+      <div class="search"><svg><use href="#i-search"/></svg><span>Search by name or type</span></div>
+
+      <div class="item" style="background:linear-gradient(120deg,#EAF6FF,#F3ECFF);border:1.5px solid #BFE3FF;margin-bottom:12px">
+        <span class="flag" style="background:linear-gradient(145deg,#3EA0FF,#2F62D8);display:grid;place-items:center">
+          <svg style="width:20px;height:20px;color:#fff"><use href="#i-bolt"/></svg>
+        </span>
+        <div class="txt">
+          <div class="name">Auto Select Server <span class="badge auto" style="padding:3px 7px;font-size:9px">AUTO</span></div>
+          <div class="sub3">Try matching servers until one connects</div>
+        </div>
+        <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+      </div>
+
+      <div style="text-align:right;font-size:12px;color:#797199;margin:0 0 6px">13 of 15 probed  ·  2 unmeasurable  ·  4.2 s</div>
+        <div class="rows">
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">SERVER PREMIUM 1 <span class="greendot"></span></div>
+            <div class="sub3">Premium OpenVPN Server <svg><use href="#i-bolt"/></svg><svg><use href="#i-bolt"/></svg></div>
+          </div>
+          <span class="badge auto" style="padding:3px 7px;font-size:9px">BEST</span>
+          <span class="badge vl">VLESS</span>
+          <span class="ms good">42 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">SERVER PREMIUM 2 <span class="greendot"></span></div>
+            <div class="sub3">Premium OpenVPN Server <svg><use href="#i-bolt"/></svg><svg><use href="#i-bolt"/></svg></div>
+          </div>
+          <span class="badge vm">VMESS</span>
+          <span class="ms good">48 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">Server Ultra 1</div>
+            <div class="sub3">OVPN</div>
+          </div>
+          <span class="badge tj">TROJAN</span>
+          <span class="ms good">58 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">Server Ultra 2</div>
+            <div class="sub3">OVPN</div>
+          </div>
+          <span class="badge ss">SS</span>
+          <span class="ms good">63 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">Server Ultra 3</div>
+            <div class="sub3">OVPN</div>
+          </div>
+          <span class="badge hy">HY2</span>
+          <span class="ms good">71 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">Server Ultra 4</div>
+            <div class="sub3">OVPN</div>
+          </div>
+          <span class="badge ov">OVPN</span>
+          <span class="ms mid">96 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">Server Ultra 5</div>
+            <div class="sub3">OVPN</div>
+          </div>
+          <span class="badge vl">VLESS</span>
+          <span class="ms mid">118 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">Server Ultra 6</div>
+            <div class="sub3">OVPN</div>
+          </div>
+          <span class="badge vm">VMESS</span>
+          <span class="ms mid">134 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">Server Ultra 7</div>
+            <div class="sub3">OVPN</div>
+          </div>
+          <span class="badge tj">TROJAN</span>
+          <span class="ms bad">156 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+      </div>
+
+<svg class="waves" style="height:72px" viewBox="0 0 390 72" preserveAspectRatio="none">
+        <path d="M0 30c70-16 124 12 196 6s126-20 194-4v40H0z" fill="url(#wg-b1)"/>
+        <path d="M0 42c74-12 126 10 198 4s124-10 192 2v24H0z" fill="url(#wg-b2)"/>
+        <path d="M0 54c80-10 130 8 202 2s120-6 188 2v14H0z" fill="url(#wg-b3)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>4 · Select Server</figcaption>
+</figure>
+
+
+<style>
+/* ============ 5 · SETTINGS ============ */
+.sethead{position:relative;flex:none;height:206px;background:url(assets/settings_hero.png) center/cover no-repeat,#6B2BEA}
+.sethead .topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:32px 14px 0}
+.sethead .brandmini{text-align:center;line-height:1.1}
+.sethead .brandmini b{font-size:15.5px;font-weight:900;color:#fff;letter-spacing:.3px}
+.sethead .brandmini b em{font-style:normal;color:#B9E4FF}
+.sethead .brandmini span{display:block;font-size:9.5px;color:rgba(255,255,255,.85);margin-top:2px}
+.sethead .settitle{position:absolute;right:18px;bottom:26px;text-align:right;z-index:3}
+.sethead .settitle h2{margin:0;font-size:34px;font-weight:900;color:#fff;letter-spacing:-.5px;text-shadow:0 4px 14px rgba(40,0,90,.35)}
+.sethead .settitle p{margin:2px 0 0;font-size:11px;color:rgba(255,255,255,.9)}
+.setbody{flex:1;background:#F4F1FB;position:relative;padding:14px 14px 0;overflow:hidden}
+.listcard{background:#fff;border-radius:22px;box-shadow:0 10px 26px rgba(90,50,180,.12);padding:4px 0;position:relative;z-index:2}
+.srow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #F1EDFA}
+.srow:last-child{border-bottom:0}
+.icirc{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(150deg,#8B2BE2,#5B2BE2);box-shadow:0 6px 14px rgba(120,50,220,.28)}
+.icirc svg{width:19px;height:19px;color:#fff}
+.st{flex:1;min-width:0}
+.st b{display:block;font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.2}
+.st span{display:block;font-size:10.5px;color:#797199;margin-top:2px}
+.sw{width:46px;height:26px;border-radius:99px;background:#DCD6EC;position:relative;flex:none;transition:.2s}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.sw.on{background:linear-gradient(95deg,#8B2BE2,#6B2BEA)}
+.sw.on i{left:23px}
+.langpill{display:flex;align-items:center;gap:6px;background:#F3EFFD;border-radius:14px;padding:6px 9px;font-size:12px;font-weight:800;color:var(--navy)}
+.langpill .en{width:16px;height:16px;border-radius:50%;background:linear-gradient(180deg,#1B4FA0 0 45%,#fff 45% 55%,#C8102E 55%);border:1px solid rgba(0,0,0,.08);flex:none}
+.langpill svg{width:13px;height:13px;color:#8B7FC0}
+.dotset{display:flex;gap:8px;align-items:center}
+.dotset i{width:19px;height:19px;border-radius:50%;background:var(--c);display:block;flex:none}
+.dotset i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.verpill2{background:#F3EFFD;border-radius:12px;padding:7px 11px;font-size:11px;font-weight:800;color:#5B2BE2}
+.exitbtn{margin:14px 0 0;height:52px;border-radius:26px;border:0;width:100%;
+  background:linear-gradient(95deg,#8B2BE2,#6B2BEA 45%,#3967FF);color:#fff;font-size:15px;font-weight:900;
+  letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 12px 26px rgba(90,45,200,.35);position:relative;z-index:2}
+.exitbtn svg{width:19px;height:19px}
+.thanks{text-align:center;margin:12px 0 0;font-size:10.5px;font-style:italic;color:#6B6485;position:relative;z-index:2}
+.thanks b{color:var(--violet);font-style:italic}
+/* ============ 6 · SPEED ============ */
+.sphead{position:relative;flex:none;height:186px;background:#F7F5FF;overflow:hidden}
+.sphead .map{position:absolute;left:-8%;top:-16px;width:116%;opacity:.6}
+.sphead .topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:32px 14px 0}
+.sphead .brandmini{text-align:center;line-height:1.1}
+.sphead .brandmini b{font-size:15.5px;font-weight:900;color:var(--navy)}
+.sphead .brandmini b em{font-style:normal;color:#3EA0FF}
+.sphead .brandmini span{display:block;font-size:9.5px;color:#7E76A0;margin-top:2px}
+.sphead .circ.w{background:#fff;box-shadow:0 6px 16px rgba(90,60,190,.18);border:0}
+.sphead .circ.w svg{color:var(--violet)}
+.sphead .gaugetitle{position:absolute;left:0;right:0;bottom:14px;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px}
+.sphead .gaugetitle h2{margin:0;font-size:34px;font-weight:900;color:var(--navy);letter-spacing:-.6px;line-height:1}
+.sphead .gaugetitle p{margin:2px 0 0;font-size:11px;color:#6B6485}
+.sphead .gaugetitle .gt{text-align:left}
+.spbody{flex:1;background:#F7F5FF;padding:4px 14px 0;position:relative;overflow:hidden}
+.gaugewrap{position:relative;display:grid;place-items:center;margin-top:-2px}
+.gaugewrap .val{position:absolute;bottom:16px;left:0;right:0;text-align:center}
+.gaugewrap .val b{display:block;font-size:42px;font-weight:900;color:var(--navy);letter-spacing:-1px;line-height:1}
+.gaugewrap .val span{font-size:12.5px;font-weight:800;color:#5B2BE2}
+.stat3{display:flex;gap:9px;margin-top:2px}
+.stat3 .s{flex:1;background:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(90,60,200,.10);padding:11px 8px;text-align:center}
+.stat3 .s .c{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin:0 auto 6px}
+.stat3 .s .c svg{width:16px;height:16px;color:#fff}
+.stat3 .s .c.p{background:linear-gradient(145deg,#A63BFF,#7B2CF5)}
+.stat3 .s .c.g{background:linear-gradient(145deg,#3ED97B,#1FA85A)}
+.stat3 .s .c.o{background:linear-gradient(145deg,#FFB020,#FF8A00)}
+.stat3 .s b{display:block;font-size:11.5px;color:#4A3F7A}
+.stat3 .s .n{display:block;font-size:16px;font-weight:900;color:var(--navy);margin-top:3px;line-height:1}
+.stat3 .s .u{display:block;font-size:9.5px;color:#8B7FC0;margin-top:2px}
+.testagain{margin:14px 0 0;height:52px;width:100%;border:0;border-radius:26px;
+  background:linear-gradient(95deg,#8B2BE2,#6B2BEA 45%,#3967FF);color:#fff;font-size:15px;font-weight:900;
+  letter-spacing:.5px;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 12px 26px rgba(90,45,200,.35)}
+.testagain svg{width:19px;height:19px}
+.minis{display:flex;justify-content:space-between;margin:16px 6px 0}
+.minis .m{text-align:center}
+.minis .m .c{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(90,60,200,.14);display:grid;place-items:center;margin:0 auto 5px}
+.minis .m .c svg{width:19px;height:19px;color:var(--violet)}
+.minis .m span{font-size:9.5px;font-weight:700;color:#5C527F}
+.tipcard{margin:14px 0 0;background:#EFE9FC;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.tipcard .b{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.tipcard .b svg{width:15px;height:15px;color:#F5A623}
+.tipcard .t{flex:1}
+.tipcard .t b{font-size:11.5px;color:#5B2BE2}
+.tipcard .t span{display:block;font-size:10.5px;color:#4A3F7A;margin-top:1px}
+.tipcard .go{background:#fff}
+/* ============ 7 · APP VERSION ============ */
+.avhead{position:relative;flex:none;height:250px;background:url(assets/login_hero.png) center/cover no-repeat,#FBFAFF}
+.avhead .topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:32px 14px 0}
+.avhead .circ.w{background:#fff;box-shadow:0 6px 16px rgba(90,60,190,.18);border:0}
+.avhead .circ.w svg{color:var(--violet)}
+.avhead .biglogo{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:118px;height:118px;border-radius:30px;
+  background:linear-gradient(145deg,#8B2BE2,#5B2BE2 45%,#2F49E8);box-shadow:0 16px 34px rgba(70,30,180,.42),inset 0 1px 0 rgba(255,255,255,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.28);z-index:4}
+.avhead .biglogo svg{width:38px;height:38px;color:#fff}
+.avhead .biglogo .wm{margin-top:2px;font-size:13px;font-weight:900;color:#fff;line-height:1}
+.avhead .biglogo .wm b{display:block;font-size:11px;letter-spacing:1.6px;color:#C9D6FF}
+.avbody{flex:1;background:#F7F5FF;padding:0 14px;position:relative;overflow:hidden}
+.avtitle{text-align:center;margin-top:2px;position:relative;z-index:3}
+.avtitle h2{margin:0;font-size:29px;font-weight:900;color:var(--navy);letter-spacing:-.4px}
+.avtitle p{margin:4px 0 0;font-size:11.5px;color:#6B6485}
+.avdiv{display:flex;align-items:center;justify-content:center;gap:9px;margin:10px 0 12px;color:#B9B0DA}
+.avdiv i{display:block;width:40px;height:1.5px;background:#DED8F3}
+.avdiv span{font-size:12px;font-weight:800;color:#8B7FC0;transform:skewX(-12deg)}
+.vcard{background:#fff;border-radius:20px;box-shadow:0 10px 24px rgba(90,60,200,.12);padding:12px;display:flex;gap:12px;align-items:center;position:relative;z-index:2}
+.vthumb{width:74px;height:74px;border-radius:20px;flex:none;background:linear-gradient(145deg,#8B2BE2,#5B2BE2 45%,#2F49E8);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(70,30,180,.35)}
+.vthumb svg{width:26px;height:26px;color:#fff}
+.vthumb .wm{font-size:9px;font-weight:900;color:#fff;margin-top:1px;line-height:1}
+.vthumb .wm b{display:block;font-size:8px;letter-spacing:1.2px;color:#C9D6FF}
+.vcard .vr{flex:1;border-left:1px dashed #E4DDF6;padding-left:12px}
+.vcard .vr .nm{font-size:16px;font-weight:900;color:var(--navy)}
+.vcard .vr .lb{font-size:11px;color:#797199;margin-top:3px}
+.verpill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;height:30px;padding:0 12px;border-radius:15px;
+  background:linear-gradient(95deg,#A63BFF,#7B2CF5 50%,#5B2BE2);color:#fff;font-size:13px;font-weight:900;
+  box-shadow:0 6px 14px rgba(120,40,220,.32)}
+.verpill svg{width:14px;height:14px}
+.latest{display:inline-flex;align-items:center;gap:4px;margin-top:6px;margin-left:8px;background:#DFF7E6;color:#167E3C;
+  border-radius:10px;padding:4px 8px;font-size:10px;font-weight:800}
+.latest svg{width:11px;height:11px}
+.inforows{background:#fff;border-radius:20px;box-shadow:0 10px 24px rgba(90,60,200,.10);margin-top:12px;padding:6px 0;position:relative;z-index:2}
+.irow{display:flex;align-items:center;gap:11px;padding:10px 14px;border-bottom:1px solid #F1EDFA}
+.irow:last-child{border-bottom:0}
+.irow .ic{width:30px;height:30px;border-radius:50%;background:#F1EAFF;display:grid;place-items:center;flex:none}
+.irow .ic svg{width:15px;height:15px;color:var(--violet)}
+.irow .k{flex:1;font-size:12.5px;color:#4A3F7A;font-weight:600}
+.irow .v{font-size:12.5px;font-weight:900;color:var(--navy)}
+.irow .v.ok{color:#167E3C;display:flex;align-items:center;gap:4px}
+.irow .v.ok svg{width:12px;height:12px}
+.aboutcard{margin-top:12px;background:#F3EDFE;border-radius:20px;padding:12px;display:flex;align-items:center;gap:11px;position:relative;z-index:2}
+.aboutcard .rk{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.aboutcard .rk svg{width:20px;height:20px;color:var(--violet)}
+.aboutcard .tx{flex:1}
+.aboutcard .tx b{font-size:13px;color:#5B2BE2;font-weight:900}
+.aboutcard .tx span{display:block;font-size:10.5px;color:#4A3F7A;margin-top:2px;line-height:1.35}
+.checkupd{margin-top:12px;height:52px;width:100%;border:0;border-radius:26px;
+  background:linear-gradient(95deg,#8B2BE2,#6B2BEA 45%,#3967FF);color:#fff;font-size:15px;font-weight:900;
+  letter-spacing:.5px;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 12px 26px rgba(90,45,200,.35);position:relative;z-index:2}
+.checkupd svg{width:19px;height:19px}
+.stay{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10.5px;font-style:italic;color:#6B6485;position:relative;z-index:2}
+.stay svg{width:14px;height:14px;color:var(--violet)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-power" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 3v8"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7.2 6.3a7.5 7.5 0 1 0 9.6 0"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 1 1-2.4-5.7M20 4.5V9h-4.5"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Zm-3 18h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-1Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path fill="currentColor" d="M4 13h3v8H4v-8Zm6.5-6h3v14h-3V7ZM17 3h3v18h-3V3Z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M4 9a13 13 0 0 1 16 0M7 12.5a8.6 8.6 0 0 1 10 0M9.8 16a4.4 4.4 0 0 1 4.4 0"/><circle cx="12" cy="19.5" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path fill="currentColor" d="m15.5 3 5.5 5.5-7.8 7.8-5.5-5.5L15.5 3ZM6.4 12.1l5.5 5.5-3.6 3.6a2.5 2.5 0 0 1-3.5 0l-2-2a2.5 2.5 0 0 1 0-3.5l3.6-3.6Z"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" d="M6 9h12v8a2 2 0 0 1-2 2h-1v3h-2v-3h-2v3H9v-3H8a2 2 0 0 1-2-2V9Zm-2 .5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-3 0v-4A1.5 1.5 0 0 1 4 9.5Zm16 0A1.5 1.5 0 0 1 21.5 11v4a1.5 1.5 0 0 1-3 0v-4A1.5 1.5 0 0 1 20 9.5ZM7.5 7a4.5 4.5 0 0 1 9 0h-9Zm1.2-3.6.9 1.4M15.3 3.4l-.9 1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.3 6.3 3.1L12 10.5 5.7 7.4 12 4.3Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2.5 11h2.7v9h5V14h3.6v6h5v-9h2.7L12 3Z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0 0 20c1.7 0 2.5-1.1 2.5-2.2 0-1.9-2-1.7-2-3.3 0-1 .8-1.8 1.9-1.8H17a5 5 0 0 0 5-5C22 5.7 17.5 2 12 2ZM6.5 12A1.5 1.5 0 1 1 8 10.5 1.5 1.5 0 0 1 6.5 12Zm3-3.5A1.5 1.5 0 1 1 11 7 1.5 1.5 0 0 1 9.5 8.5Zm5 0A1.5 1.5 0 1 1 16 7a1.5 1.5 0 0 1-1.5 1.5Zm3.5 3.5a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 18 12Z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20.5 15.3A8.5 8.5 0 0 1 8.7 3.5a9 9 0 1 0 11.8 11.8Z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></symbol>
+</defs></svg>
+
+<!-- ================= 5 · SETTINGS ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:09</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>5%</span></span></div>
+
+    <div class="sethead">
+      <div class="topbar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <div class="brandmini"><b>ASADUL <em>V2RAY</em></b><span>Fast • Secure • Unlimited</span></div>
+        <span class="circ"><svg><use href="#i-home"/></svg></span>
+      </div>
+      <div class="settitle">
+        <h2>Settings</h2>
+        <p>Customize your app experience</p>
+      </div>
+    </div>
+
+    <div class="setbody">
+      <div class="listcard">
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-user"/></svg></span>
+          <div class="st"><b>Account information</b><span>View your account details</span></div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-lock"/></svg></span>
+          <div class="st"><b>Security</b><span>Change password &amp; security</span></div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-bell"/></svg></span>
+          <div class="st"><b>Notifications</b><span>Manage notifications</span></div>
+          <span class="sw on"><i></i></span>
+        </div>
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-globe"/></svg></span>
+          <div class="st"><b>Language</b><span>Select app language</span></div>
+          <span class="langpill"><span class="en"></span>English<svg><use href="#i-chev-down"/></svg></span>
+        </div>
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-moon"/></svg></span>
+          <div class="st"><b>Dark Mode</b><span>Switch to dark theme</span></div>
+          <span class="sw on"><i></i></span>
+        </div>
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-palette"/></svg></span>
+          <div class="st"><b>Theme Color</b><span>Choose your theme color</span></div>
+          <span class="dotset">
+            <i class="on" style="--c:#7B2CF5"></i>
+            <i style="--c:#3EA0FF"></i>
+            <i style="--c:#22C55E"></i>
+            <i style="--c:#FF8A00"></i>
+          </span>
+        </div>
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-user"/></svg></span>
+          <div class="st"><b>Support Chat</b><span>Get help from support</span></div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-info"/></svg></span>
+          <div class="st"><b>About App</b><span>App information &amp; version</span></div>
+          <span class="verpill2">Version 1.0.0</span>
+        </div>
+
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-brush"/></svg></span>
+          <div class="st"><b>Clear Cache</b><span>Free up storage space</span></div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+                <div class="srow">
+          <span class="icirc"><svg><use href="#i-server"/></svg></span>
+          <div class="st"><b>Config version</b><span>Active configuration</span></div>
+          <span class="verpill2">v1.0.0</span>
+        </div>
+
+<div class="srow">
+          <span class="icirc"><svg><use href="#i-login"/></svg></span>
+          <div class="st"><b>Logout</b><span>Sign out from your account</span></div>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+      </div>
+
+      <button class="exitbtn"><svg><use href="#i-power"/></svg>Exit App</button>
+      <div class="thanks">— Thank you for using <b>ASADUL V2RAY</b> —</div>
+
+      <svg class="waves" style="height:58px" viewBox="0 0 390 58" preserveAspectRatio="none">
+        <path d="M0 30c70-18 124 10 196 4s126-18 194-2v26H0z" fill="url(#wg-p1)"/>
+        <path d="M0 42c74-12 126 8 198 2s124-8 192 2v12H0z" fill="url(#wg-b1)"/>
+        <path d="M0 50c80-8 130 6 202 1s120-4 188 2v5H0z" fill="url(#wg-p3)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>5 · Settings</figcaption>
+</figure>
+
+<!-- ================= 6 · SPEED ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar"><span>1:08</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>5%</span></span></div>
+
+    <div class="sphead">
+      <img class="map" src="assets/map_dots.png" alt="">
+      <div class="topbar">
+        <span class="circ w"><svg><use href="#i-back"/></svg></span>
+        <div class="brandmini"><b>ASADUL <em>V2RAY</em></b><span>Fast • Secure • Unlimited</span></div>
+        <span class="circ w"><svg><use href="#i-gear"/></svg></span>
+      </div>
+      <div class="gaugetitle">
+        <svg width="66" height="66" viewBox="0 0 66 66">
+          <path d="M10 46a25 25 0 0 1 45 0" fill="none" stroke="#8B2BE2" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+          <path d="M33 16v10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="33" cy="33" r="4" fill="#fff"/>
+        </svg>
+        <div class="gt"><h2>Speed</h2><p>Check your internet speed</p></div>
+      </div>
+    </div>
+
+    <div class="spbody">
+      <div class="gaugewrap" style="background:linear-gradient(160deg,#1E1246,#2C1A63 60%,#3A1E6E);border-radius:26px;padding:10px 6px 6px;box-shadow:0 16px 34px rgba(40,10,90,.35)">
+        <svg width="100%" viewBox="0 0 320 206">
+          <circle cx="160" cy="160" r="150" fill="none" stroke="#3B2A72" stroke-width="1.5" opacity=".8"/>
+          <path d="M30,160 A130,130 0 0 1 47.4,95" fill="none" stroke="#37D6F5" stroke-width="19"/>
+          <path d="M47.4,95 A130,130 0 0 1 95,47.4" fill="none" stroke="#3E8BFF" stroke-width="19"/>
+          <path d="M95,47.4 A130,130 0 0 1 160,30" fill="none" stroke="#7B5BFF" stroke-width="19"/>
+          <path d="M160,30 A130,130 0 0 1 225,47.4" fill="none" stroke="#C13BFF" stroke-width="19"/>
+          <path d="M225,47.4 A130,130 0 0 1 272.6,95" fill="none" stroke="#FF6FA8" stroke-width="19"/>
+          <path d="M272.6,95 A130,130 0 0 1 290,160" fill="none" stroke="#FFA53B" stroke-width="19"/>
+          <g fill="#E6DFFF" font-size="13" font-weight="700" text-anchor="middle" font-family="inherit">
+            <text x="60" y="165">0</text>
+            <text x="66" y="130">5</text>
+            <text x="83" y="100">10</text>
+            <text x="126" y="70">25</text>
+            <text x="186" y="67">50</text>
+            <text x="231" y="93">100</text>
+            <text x="252" y="130">200+</text>
+          </g>
+          <line x1="160" y1="160" x2="202" y2="69" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+          <line x1="160" y1="160" x2="196" y2="81" stroke="#3EE0FF" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+          <circle cx="160" cy="160" r="26" fill="#1B1040" stroke="#7B5BFF" stroke-width="3"/>
+          <path d="M164 148l-9 12h6l-2 8 9-12h-6l2-8z" fill="#3EE0FF"/>
+        </svg>
+        <div class="val" style="bottom:14px">
+          <b style="color:#fff">125.6</b>
+          <span style="color:#B9A6FF">Mbps</span>
+        </div>
+      </div>
+
+      <div class="stat3">
+        <div class="s">
+          <span class="c p"><svg><use href="#i-dl"/></svg></span>
+          <b>Download</b><span class="n">125.6</span><span class="u">Mbps</span>
+        </div>
+        <div class="s">
+          <span class="c g"><svg><use href="#i-up"/></svg></span>
+          <b>Upload</b><span class="n">48.3</span><span class="u">Mbps</span>
+        </div>
+        <div class="s">
+          <span class="c o"><svg><use href="#i-clock"/></svg></span>
+          <b>Ping</b><span class="n">18</span><span class="u">ms</span>
+        </div>
+      </div>
+
+      <button class="testagain"><svg><use href="#i-refresh"/></svg>Test Again</button>
+
+      <div class="minis">
+        <div class="m"><span class="c"><svg><use href="#i-chart"/></svg></span><span>History</span></div>
+        <div class="m"><span class="c"><svg><use href="#i-globe"/></svg></span><span>Server</span></div>
+        <div class="m"><span class="c"><svg><use href="#i-wifi"/></svg></span><span>Network</span></div>
+        <div class="m"><span class="c"><svg><use href="#i-brush"/></svg></span><span>Clear Cache</span></div>
+      </div>
+
+      <div class="tipcard">
+        <span class="b"><svg><use href="#i-bulb"/></svg></span>
+        <div class="t"><b>Speed Tip:</b><span>Use a nearby server for better speed.</span></div>
+        <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+      </div>
+
+<svg class="waves" style="height:72px" viewBox="0 0 390 72" preserveAspectRatio="none">
+        <path d="M0 30c70-16 124 12 196 6s126-20 194-4v40H0z" fill="url(#wg-b1)"/>
+        <path d="M0 42c74-12 126 10 198 4s124-10 192 2v24H0z" fill="url(#wg-b2)"/>
+        <path d="M0 54c80-10 130 8 202 2s120-6 188 2v14H0z" fill="url(#wg-b3)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>6 · Speed</figcaption>
+</figure>
+
+<!-- ================= 7 · APP VERSION ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar"><span>1:08</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>5%</span></span></div>
+
+    <div class="avhead">
+      <div class="topbar">
+        <span class="circ w"><svg><use href="#i-back"/></svg></span>
+        <span class="circ w"><svg><use href="#i-dots"/></svg></span>
+      </div>
+      <div class="biglogo">
+        <svg><use href="#i-rocket"/></svg>
+        <div class="wm">ASADUL<b>V2RAY</b></div>
+      </div>
+    </div>
+
+    <div class="avbody">
+      <div class="avtitle" style="margin-top:-12px">
+        <h2>App Version</h2>
+        <p>Check your app version and update info</p>
+      </div>
+      <div class="avdiv"><i></i><span>//</span><i></i></div>
+
+      <div class="vcard">
+        <span class="vthumb">
+          <svg><use href="#i-rocket"/></svg>
+          <div class="wm">ASADUL<b>V2RAY</b></div>
+        </span>
+        <div class="vr">
+          <div class="nm">ASADUL V2RAY</div>
+          <div class="lb">Version</div>
+          <div><span class="verpill"><svg><use href="#i-android"/></svg>1.0.0</span><span class="latest"><svg><use href="#i-check"/></svg>Latest Version</span></div>
+        </div>
+      </div>
+
+      <div class="inforows">
+        <div class="irow"><span class="ic"><svg><use href="#i-box"/></svg></span><span class="k">App Name</span><span class="v">ASADUL V2RAY</span></div>
+        <div class="irow"><span class="ic"><svg><use href="#i-info"/></svg></span><span class="k">Developer</span><span class="v">ASADUL DEV</span></div>
+        <div class="irow"><span class="ic"><svg><use href="#i-calendar"/></svg></span><span class="k">Release Date</span><span class="v">Dec 25, 2026</span></div>
+        <div class="irow"><span class="ic"><svg><use href="#i-star"/></svg></span><span class="k">Version Type</span><span class="v ok"><svg><use href="#i-check"/></svg>Stable</span></div>
+      </div>
+
+      <div class="aboutcard">
+        <span class="rk"><svg><use href="#i-rocket"/></svg></span>
+        <div class="tx"><b>About This Version</b><span>Faster, more secure and more stable performance.</span></div>
+        <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+      </div>
+
+      <button class="checkupd"><svg><use href="#i-refresh"/></svg>Check for Updates</button>
+
+      <div class="stay"><svg><use href="#i-shield"/></svg>— Stay Updated —</div>
+
+      <svg class="waves" style="height:48px" viewBox="0 0 390 48" preserveAspectRatio="none">
+        <path d="M0 22c70-14 124 10 196 4s126-12 194 0v22H0z" fill="url(#wg-p1)"/>
+        <path d="M0 34c74-8 126 6 198 1s124-4 192 2v11H0z" fill="url(#wg-b1)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>7 · App Version</figcaption>
+</figure>
+
+<style>
+/* ============ shared additions ============ */
+.achead{flex:none;padding:32px 16px 16px;background:linear-gradient(120deg,#7B2CF5,#8B2BE2 45%,#A63BFF);color:#fff;position:relative}
+.achead .bar{display:flex;align-items:center;gap:12px}
+.achead h2{margin:0;font-size:24px;font-weight:800;line-height:1.1}
+.achead .sub2{margin:3px 0 0;font-size:11.5px;color:rgba(255,255,255,.86)}
+.acbody{flex:1;background:var(--bg);padding:14px;overflow:hidden;position:relative}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(145deg,#A63BFF,#5B2BE2);
+  display:grid;place-items:center;box-shadow:0 10px 22px rgba(100,40,200,.32);flex:none}
+.avatar svg{width:32px;height:32px;color:#fff}
+.planchip{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(95deg,#A63BFF,#7B2CF5);
+  color:#fff;border-radius:9px;padding:4px 9px;font-size:9.5px;font-weight:900;letter-spacing:.8px}
+.meter{height:8px;border-radius:99px;background:#EDE7FA;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8B2BE2,#3967FF);width:62%}
+.bigcard{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:14px;position:relative;z-index:2}
+.bigcard+.bigcard{margin-top:12px}
+.hd{display:flex;align-items:center;gap:12px}
+.hd .nm{font-size:16px;font-weight:900;color:var(--navy)}
+.hd .sb{font-size:11px;color:#797199;margin-top:2px}
+.kv{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F1EDFA;font-size:12px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:#6B6485}
+.kv .v{color:var(--navy);font-weight:800}
+.fld{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin-bottom:10px}
+.fld .lb{font-size:10px;color:#797199;font-weight:700;letter-spacing:.3px}
+.fld .vl{font-size:13px;color:var(--font,#2B2170);margin-top:3px}
+.fld .dots{letter-spacing:2px;color:#4A3F7A;font-size:14px}
+.pillbtn{height:52px;border:0;border-radius:26px;width:100%;background:linear-gradient(95deg,#8B2BE2,#6B2BEA 45%,#3967FF);
+  color:#fff;font-size:15px;font-weight:900;letter-spacing:.5px;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 12px 26px rgba(90,45,200,.35);margin-top:12px}
+.pillbtn svg{width:19px;height:19px}
+.pillbtn.ghost{background:#fff;color:var(--violet);box-shadow:var(--shadow);border:1.5px solid #E4DAFB}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #D9D2F0;flex:none;display:grid;place-items:center}
+.radio.on{border-color:var(--violet);background:var(--violet)}
+.radio.on svg{width:12px;height:12px;color:#fff}
+.langrow{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #F1EDFA}
+.langrow:last-child{border-bottom:0}
+.langrow .fl{width:30px;height:30px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.06)}
+.langrow .nm{flex:1;font-size:13.5px;font-weight:800;color:var(--navy)}
+.langrow .nm span{display:block;font-size:10.5px;color:#797199;font-weight:500;margin-top:1px}
+.bubble{max-width:80%;padding:10px 13px;font-size:12.5px;line-height:1.4;margin-bottom:9px}
+.bubble.in{background:#F1EDFA;color:var(--navy);border-radius:16px 16px 16px 4px;align-self:flex-start}
+.bubble.out{background:linear-gradient(120deg,#8B2BE2,#5B2BE2);color:#fff;border-radius:16px 16px 4px 16px;align-self:flex-end}
+.chat{display:flex;flex-direction:column;flex:1;min-height:0;padding:14px 14px 0;overflow:hidden}
+.chatbar{display:flex;align-items:center;gap:9px;padding:10px 14px 14px;background:var(--bg)}
+.chatbar .inp{flex:1;height:44px;border-radius:22px;background:#fff;box-shadow:var(--shadow);display:flex;align-items:center;padding:0 15px;font-size:12.5px;color:var(--faint)}
+.chatbar .send{width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,#8B2BE2,#5B2BE2);display:grid;place-items:center;flex:none;box-shadow:0 8px 18px rgba(100,40,200,.3)}
+.chatbar .send svg{width:19px;height:19px;color:#fff}
+.quickchips{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 10px}
+.quickchips span{background:#fff;border:1px solid #E4DAFB;color:var(--violet);border-radius:12px;padding:7px 10px;font-size:11px;font-weight:700}
+/* connected home */
+.confcard.on{background:linear-gradient(115deg,#0F8F6E 0%,#12A87E 45%,#1FC79A 100%);box-shadow:0 14px 30px rgba(10,120,90,.32)}
+.confcard.on .top .l .dot{width:7px;height:7px;border-radius:50%;background:#B6FFE4}
+.statuspill.on{background:linear-gradient(95deg,#0B6B52,#0F8F6E);box-shadow:0 10px 22px rgba(10,90,70,.28)}
+.statuspill.on .d{background:#7CFFC4;box-shadow:0 0 0 3px rgba(124,255,196,.25)}
+.cbtn.on{background:radial-gradient(120% 120% at 30% 20%,#25D6A6 0%,#12A87E 45%,#0B7F60 75%,#0A6B52 100%);
+  box-shadow:0 18px 40px rgba(10,120,90,.42),inset 0 2px 0 rgba(255,255,255,.35)}
+.ring.on{background:linear-gradient(140deg,rgba(31,199,154,.75),rgba(62,107,255,.4),rgba(37,214,166,.75)) border-box}
+/* splash */
+.splash{position:relative;flex:1;overflow:hidden}
+.splash .bg{position:absolute;inset:0;background:url(assets/login_hero.png) center/cover no-repeat,#FBFAFF}
+.splash .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(126,60,220,.20) 0%,rgba(255,255,255,.55) 42%,#fff 62%)}
+.splash .logo2{position:absolute;left:50%;top:186px;transform:translateX(-50%);width:126px;height:126px;border-radius:32px;
+  background:linear-gradient(145deg,#8B2BE2,#5B2BE2 45%,#2F49E8);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 20px 40px rgba(70,30,180,.45),inset 0 1px 0 rgba(255,255,255,.35);border:1.5px solid rgba(255,255,255,.3)}
+.splash .logo2 svg{width:40px;height:40px;color:#fff}
+.splash .logo2 .wm{margin-top:2px;font-size:14px;font-weight:900;color:#fff;line-height:1}
+.splash .logo2 .wm b{display:block;font-size:12px;letter-spacing:1.6px;color:#C9D6FF}
+.splash .meta{position:absolute;left:0;right:0;bottom:150px;text-align:center}
+.splash .meta h3{margin:0;font-size:23px;font-weight:900;color:var(--navy);letter-spacing:-.2px}
+.splash .meta p{margin:4px 0 0;font-size:12px;color:#6B6485}
+.splash .barwrap{position:absolute;left:13%;right:13%;bottom:104px}
+.splash .track{height:14px;border-radius:99px;background:#E7E3F6;overflow:hidden}
+.splash .track i{display:block;height:100%;width:64%;border-radius:99px;background:linear-gradient(90deg,#8A2BE2,#3A6BFF)}
+.splash .load{margin-top:15px;text-align:center;font-size:15px;font-weight:700;color:#2B2170}
+.splash .foot{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:10px;color:#797199}
+</style>
+
+<!-- ================= 8 · ACCOUNT ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:10</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="achead">
+      <div class="bar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <div><h2>Account</h2><p class="sub2">Your plan and account details</p></div>
+      </div>
+    </div>
+
+    <div class="acbody">
+      <div class="bigcard">
+        <div class="hd">
+          <span class="avatar"><svg><use href="#i-user"/></svg></span>
+          <div style="flex:1">
+            <div class="nm">ASADUL USER</div>
+            <div class="sb">user@asadul.net</div>
+            <div style="margin-top:6px"><span class="planchip"><svg style="width:10px;height:10px"><use href="#i-star"/></svg>PREMIUM</span></div>
+          </div>
+        </div>
+        <div class="meter"><i></i></div>
+        <div style="display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:#797199">
+          <span>Expires 2027-02-24</span><span style="color:#5B2BE2;font-weight:800">62 days left</span>
+        </div>
+      </div>
+
+      <div class="bigcard">
+        <div class="kv"><span class="k">Account ID</span><span class="v">ASD-4471-2290</span></div>
+        <div class="kv"><span class="k">Device limit</span><span class="v">1 of 1 used</span></div>
+        <div class="kv"><span class="k">Data used</span><span class="v">12.4 GB</span></div>
+        <div class="kv"><span class="k">Member since</span><span class="v">Dec 25, 2026</span></div>
+        <div class="kv"><span class="k">Status</span><span class="v" style="color:#167E3C">Active</span></div>
+      </div>
+
+      <button class="pillbtn"><svg><use href="#i-star"/></svg>Manage Plan</button>
+      <button class="pillbtn ghost"><svg><use href="#i-login"/></svg>Logout</button>
+
+      <svg class="waves" style="height:46px" viewBox="0 0 390 46" preserveAspectRatio="none">
+        <path d="M0 20c70-14 124 10 196 4s126-10 194 0v22H0z" fill="url(#wg-p1)"/>
+        <path d="M0 32c74-8 126 6 198 1s124-4 192 2v11H0z" fill="url(#wg-b1)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>8 · Account</figcaption>
+</figure>
+
+<!-- ================= 9 · SECURITY ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:10</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="achead">
+      <div class="bar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <div><h2>Security</h2><p class="sub2">Change password &amp; security</p></div>
+      </div>
+    </div>
+
+    <div class="acbody">
+      <div class="bigcard">
+        <div class="fld"><div class="lb">CURRENT PASSWORD</div><div class="vl dots">••••••••</div></div>
+        <div class="fld"><div class="lb">NEW PASSWORD</div><div class="vl dots">••••••••••</div></div>
+        <div class="fld"><div class="lb">CONFIRM NEW PASSWORD</div><div class="vl dots">••••••••••</div></div>
+
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <i style="flex:1;height:6px;border-radius:99px;background:#8B2BE2"></i>
+          <i style="flex:1;height:6px;border-radius:99px;background:#8B2BE2"></i>
+          <i style="flex:1;height:6px;border-radius:99px;background:#8B2BE2"></i>
+          <i style="flex:1;height:6px;border-radius:99px;background:#EDE7FA"></i>
+        </div>
+        <div style="font-size:10.5px;color:#167E3C;font-weight:800;margin-top:6px">Strong password</div>
+      </div>
+
+      <div class="bigcard" style="padding:6px 14px">
+        <div class="srow" style="border-bottom:0;padding-left:0;padding-right:0">
+          <span class="icirc"><svg><use href="#i-shield"/></svg></span>
+          <div class="st"><b>Two-factor authentication</b><span>Extra code at sign-in</span></div>
+          <span class="sw"><i></i></span>
+        </div>
+      </div>
+
+      <button class="pillbtn"><svg><use href="#i-check"/></svg>Save Changes</button>
+
+      <svg class="waves" style="height:46px" viewBox="0 0 390 46" preserveAspectRatio="none">
+        <path d="M0 20c70-14 124 10 196 4s126-10 194 0v22H0z" fill="url(#wg-p1)"/>
+        <path d="M0 32c74-8 126 6 198 1s124-4 192 2v11H0z" fill="url(#wg-b1)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>9 · Security</figcaption>
+</figure>
+
+<!-- ================= 10 · NOTIFICATIONS ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:10</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="achead">
+      <div class="bar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <div><h2>Notifications</h2><p class="sub2">Manage notifications</p></div>
+      </div>
+    </div>
+
+    <div class="acbody">
+      <div class="listcard">
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-bell"/></svg></span>
+          <div class="st"><b>Connection alerts</b><span>Connect and disconnect events</span></div>
+          <span class="sw on"><i></i></span>
+        </div>
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-calendar"/></svg></span>
+          <div class="st"><b>Expiry reminders</b><span>3 days before your plan ends</span></div>
+          <span class="sw on"><i></i></span>
+        </div>
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-server"/></svg></span>
+          <div class="st"><b>Server updates</b><span>New servers and payloads</span></div>
+          <span class="sw on"><i></i></span>
+        </div>
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-star"/></svg></span>
+          <div class="st"><b>Promotions &amp; offers</b><span>Discounts and plan offers</span></div>
+          <span class="sw"><i></i></span>
+        </div>
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-wifi"/></svg></span>
+          <div class="st"><b>Sound</b><span>Play a sound for alerts</span></div>
+          <span class="sw on"><i></i></span>
+        </div>
+        <div class="srow">
+          <span class="icirc"><svg><use href="#i-bolt"/></svg></span>
+          <div class="st"><b>Vibration</b><span>Vibrate for alerts</span></div>
+          <span class="sw"><i></i></span>
+        </div>
+      </div>
+
+      <svg class="waves" style="height:46px" viewBox="0 0 390 46" preserveAspectRatio="none">
+        <path d="M0 20c70-14 124 10 196 4s126-10 194 0v22H0z" fill="url(#wg-p1)"/>
+        <path d="M0 32c74-8 126 6 198 1s124-4 192 2v11H0z" fill="url(#wg-b1)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>10 · Notifications</figcaption>
+</figure>
+
+<!-- ================= 11 · LANGUAGE ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:10</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="achead">
+      <div class="bar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <div><h2>Language</h2><p class="sub2">Select app language</p></div>
+      </div>
+    </div>
+
+    <div class="acbody">
+      <svg class="waves" style="height:72px" viewBox="0 0 390 72" preserveAspectRatio="none">
+        <path d="M0 30c70-16 124 12 196 6s126-20 194-4v40H0z" fill="url(#wg-p1)"/>
+        <path d="M0 42c74-12 126 10 198 4s124-10 192 2v24H0z" fill="url(#wg-p2)"/>
+        <path d="M0 54c80-10 130 8 202 2s120-6 188 2v14H0z" fill="url(#wg-p3)"/>
+      </svg>
+      <div class="search" style="margin-bottom:12px"><svg><use href="#i-search"/></svg><span>Search language</span></div>
+
+      <div class="listcard">
+        <div class="langrow">
+          <span class="fl" style="background:linear-gradient(180deg,#1B4FA0 0 45%,#fff 45% 55%,#C8102E 55%)"></span>
+          <div class="nm">English<span>Default</span></div>
+          <span class="radio on"><svg><use href="#i-check"/></svg></span>
+        </div>
+        <div class="langrow">
+          <span class="fl" style="background:linear-gradient(90deg,#0055A4 0 33%,#fff 33% 66%,#EF4135 66%)"></span>
+          <div class="nm">Français<span>French</span></div>
+          <span class="radio"></span>
+        </div>
+        <div class="langrow">
+          <span class="fl" style="background:linear-gradient(90deg,#046A38 0 40%,#DA020E 40%)"></span>
+          <div class="nm">Português<span>Portuguese</span></div>
+          <span class="radio"></span>
+        </div>
+        <div class="langrow">
+          <span class="fl" style="background:linear-gradient(180deg,#006C35 0 33%,#fff 33% 66%,#000 66%)"></span>
+          <div class="nm">العربية<span>Arabic</span></div>
+          <span class="radio"></span>
+        </div>
+        <div class="langrow">
+          <span class="fl" style="background:linear-gradient(180deg,#000 0 33%,#fff 33% 66%,#1EB53A 66%)"></span>
+          <div class="nm">Kiswahili<span>Swahili</span></div>
+          <span class="radio"></span>
+        </div>
+        <div class="langrow">
+          <span class="fl" style="background:linear-gradient(180deg,#FF9933 0 33%,#fff 33% 66%,#138808 66%)"></span>
+          <div class="nm">हिन्दी<span>Hindi</span></div>
+          <span class="radio"></span>
+        </div>
+        <div class="langrow">
+          <span class="fl" style="background:linear-gradient(180deg,#AA151B 0 25%,#F1BF00 25% 75%,#AA151B 75%)"></span>
+          <div class="nm">Español<span>Spanish</span></div>
+          <span class="radio"></span>
+        </div>
+      </div>
+
+      <button class="pillbtn"><svg><use href="#i-check"/></svg>Continue</button>
+    </div>
+  </div>
+  <figcaption>11 · Language</figcaption>
+</figure>
+<!-- ================= 12 · SUPPORT CHAT ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:11</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="achead" style="padding-bottom:18px">
+      <div class="bar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <span class="avatar" style="width:38px;height:38px;border-radius:50%"><svg style="width:18px;height:18px"><use href="#i-shield"/></svg></span>
+        <div style="flex:1">
+          <h2 style="font-size:16px">ASADUL Support</h2>
+          <p class="sub2"><span class="greendot" style="display:inline-block;margin-right:4px"></span>Online now</p>
+        </div>
+        <span class="circ"><svg><use href="#i-dots"/></svg></span>
+      </div>
+    </div>
+
+      <svg class="waves" style="height:72px" viewBox="0 0 390 72" preserveAspectRatio="none">
+        <path d="M0 30c70-16 124 12 196 6s126-20 194-4v40H0z" fill="url(#wg-p1)"/>
+        <path d="M0 42c74-12 126 10 198 4s124-10 192 2v24H0z" fill="url(#wg-p2)"/>
+        <path d="M0 54c80-10 130 8 202 2s120-6 188 2v14H0z" fill="url(#wg-p3)"/>
+      </svg>
+    <div class="chat">
+      <div class="bubble in">Hello 👋 Welcome to ASADUL V2RAY support. How can I help you today?</div>
+      <div class="bubble out">My connection keeps dropping on the Airtel tweak.</div>
+      <div class="bubble in">Thanks for the details. Please switch to <b>Auto Select Server</b> and try the Congo payload — it usually holds better on Airtel.</div>
+      <div class="quickchips">
+        <span>Change server</span><span>Account expiry</span><span>Slow speed</span>
+      </div>
+      <div class="bubble in">Anything else I can check for you?</div>
+    </div>
+
+    <div class="chatbar">
+      <div class="inp">Type a message…</div>
+      <span class="send"><svg><use href="#i-login"/></svg></span>
+    </div>
+  </div>
+  <figcaption>12 · Support Chat</figcaption>
+</figure>
+
+<!-- ================= 13 · SELECT PAYLOAD ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar on-dark"><span>1:11</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="lhead">
+      <div class="bar">
+        <span class="circ"><svg><use href="#i-back"/></svg></span>
+        <span class="circ"><svg><use href="#i-layers"/></svg></span>
+        <div>
+          <h2>Select <span class="thin">Payload</span></h2>
+          <p class="sub2">Choose a matching payload</p>
+        </div>
+      </div>
+      <svg class="art" style="width:70px;height:70px;right:12px;top:36px;opacity:.85"><use href="#i-layers"/></svg>
+    </div>
+
+    <div class="body">
+      <div class="search"><svg><use href="#i-search"/></svg><span>Search by name or protocol</span></div>
+
+      <div class="item" style="background:linear-gradient(120deg,#EAF6FF,#F3ECFF);border:1.5px solid #BFE3FF;margin-bottom:12px">
+        <span class="flag" style="background:linear-gradient(145deg,#3EA0FF,#2F62D8);display:grid;place-items:center">
+          <svg style="width:20px;height:20px;color:#fff"><use href="#i-bolt"/></svg>
+        </span>
+        <div class="txt">
+          <div class="name">Auto Select Payload <span class="badge auto" style="padding:3px 7px;font-size:9px">AUTO</span></div>
+          <div class="sub3">Try matching payloads until one connects</div>
+        </div>
+        <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+      </div>
+
+      <div class="rows">
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#8B2BE2,#5B2BE2);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-bolt"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">Airtel FR — Congo <span class="greendot"></span></div>
+            <div class="sub3">Updated today · 6.4 KB</div>
+          </div>
+          <span class="badge vl">VLESS</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#C13BFF,#8B2BE2);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-layers"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">Africell — Angola</div>
+            <div class="sub3">Updated 2 days ago · 5.1 KB</div>
+          </div>
+          <span class="badge vm">VMESS</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#3EA0FF,#2F62D8);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">Airtel — Kenya</div>
+            <div class="sub3">Updated 3 days ago · 4.8 KB</div>
+          </div>
+          <span class="badge tj">TROJAN</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#FFB020,#FF8A00);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-server"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">Vodacom — Tanzania</div>
+            <div class="sub3">Updated 5 days ago · 7.2 KB</div>
+          </div>
+          <span class="badge ov">OVPN</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#25C05B,#12A87E);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-globe"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">MTN — Uganda</div>
+            <div class="sub3">Updated 1 week ago · 5.6 KB</div>
+          </div>
+          <span class="badge ss">SS</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#7B5BFF,#4B2BD8);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-bolt"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">Telma — Madagascar</div>
+            <div class="sub3">Updated 1 week ago · 6.0 KB</div>
+          </div>
+          <span class="badge hy">HY2</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+      </div>
+
+<svg class="waves" style="height:72px" viewBox="0 0 390 72" preserveAspectRatio="none">
+        <path d="M0 30c70-16 124 12 196 6s126-20 194-4v40H0z" fill="url(#wg-b1)"/>
+        <path d="M0 42c74-12 126 10 198 4s124-10 192 2v24H0z" fill="url(#wg-b2)"/>
+        <path d="M0 54c80-10 130 8 202 2s120-6 188 2v14H0z" fill="url(#wg-b3)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>13 · Select Payload</figcaption>
+</figure>
+
+<!-- ================= 14 · HOME — CONNECTED ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar"><span>1:12</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="home">
+      <img class="map" src="assets/map_dots.png" alt="">
+
+      <div class="hhead">
+        <div class="left">
+          <span class="tile"><svg><use href="#i-rocket"/></svg></span>
+          <div>
+            <div class="t1">ASADUL V2RAY</div>
+            <div class="t2">Fast • Secure • Unlimited</div>
+          </div>
+        </div>
+        <span class="bellbtn"><svg><use href="#i-bell"/></svg><i></i></span>
+      </div>
+
+      <div class="confcard on">
+        <div class="stats">
+          <div class="col">
+            <span class="ic"><svg><use href="#i-dl"/></svg></span>
+            <div><div class="v">4.8 MB/s</div><div class="k">Download</div></div>
+          </div>
+          <div class="col">
+            <span class="ic"><svg><use href="#i-clock"/></svg></span>
+            <div><div class="v">00:12:45</div><div class="k">Conn. Time</div></div>
+          </div>
+          <div class="col">
+            <span class="ic"><svg><use href="#i-up"/></svg></span>
+            <div><div class="v">1.2 MB/s</div><div class="k">Upload</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wcard">
+        <span class="ic2"><svg><use href="#i-bolt"/></svg></span>
+        <div style="flex:1">
+          <div class="nm">Airtel FR — Congo <span class="greendot"></span></div>
+          <div class="sb">Connected server</div>
+        </div>
+        <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+      </div>
+
+      <div class="wcard">
+        <span class="ic2"><svg><use href="#i-layers"/></svg></span>
+        <div style="flex:1">
+          <div class="nm">VLESS payload <span class="greendot"></span></div>
+          <div class="sb">Active payload</div>
+        </div>
+        <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+      </div>
+
+      <div class="connectbox">
+        <span class="ring r1 on"></span>
+        <span class="ring r2 on"></span>
+        <span class="sidelines l"><i></i><i></i><i></i></span>
+        <span class="sidelines r"><i></i><i></i><i></i></span>
+        <div class="cbtn on"><div class="in"><svg><use href="#i-power"/></svg><span>Disconnect</span></div></div>
+      </div>
+
+      <div class="expiry">
+        <div class="l">
+          <span class="tl"><svg><use href="#i-calendar"/></svg></span>
+          <div><div class="k">Account expiry</div><div class="v">2027-02-24</div></div>
+        </div>
+        <span class="days"><svg><use href="#i-clock"/></svg>62 days left</span>
+      </div>
+
+      <div class="statuspill on"><span class="d"></span>STATUS :&nbsp; Connected</div>
+
+      <div class="quick">
+        <div class="q on"><svg><use href="#i-gear"/></svg><span>Config</span></div>
+        <div class="q"><svg><use href="#i-speed"/></svg><span>Speed</span></div>
+        <div class="q"><svg><use href="#i-gear"/></svg><span>Settings</span></div>
+        <div class="q"><svg><use href="#i-user"/></svg><span>Account</span></div>
+      </div>
+
+      <svg class="homewave" viewBox="0 0 390 72" preserveAspectRatio="none">
+        <path d="M0 30c70-16 124 12 196 6s126-20 194-4v40H0z" fill="url(#wg-t1)"/>
+        <path d="M0 42c74-12 126 10 198 4s124-10 192 2v24H0z" fill="url(#wg-t2)"/>
+        <path d="M0 54c80-10 130 8 202 2s120-6 188 2v14H0z" fill="url(#wg-t3)"/>
+      </svg>
+    </div>
+  </div>
+  <figcaption>14 · Home — Connected</figcaption>
+</figure>
+
+<!-- ================= 15 · SPLASH ================= -->
+<figure>
+  <div class="phone">
+    <div class="statusbar"><span>1:13</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
+
+    <div class="splash">
+      <div class="bg"></div>
+      <div class="veil"></div>
+
+      <div class="logo2">
+        <svg><use href="#i-rocket"/></svg>
+        <div class="wm">ASADUL<b>V2RAY</b></div>
+      </div>
+
+      <div class="meta">
+        <h3>ASADUL V2RAY</h3>
+        <p>Fast • Secure • Unlimited</p>
+      </div>
+
+      <div class="barwrap">
+        <div class="track"><i></i></div>
+        <div class="load">Loading... Please Wait</div>
+      </div>
+
+      <div class="foot">Secure tunnel • No logs kept</div>
+    </div>
+  </div>
+  <figcaption>15 · Splash</figcaption>
+</figure>
+
+<section class="motion">
+  <h2>Wave motion</h2>
+  <p>Back layer 22 s ↔ −18 units · front layers 16 s ↔ +26 units · both ping-pong, so no seam shows. The screens above animate live; these three frames are the same band frozen.</p>
+  <div class="strip">
+      <div class="fr">
+        <div class="frame">
+          <svg viewBox="0 0 390 72" preserveAspectRatio="none">
+            <g transform="translate(0,0)">
+              <path d="M0,30c70,-16 124,12 196,6s126,-20 194,-4v40H0z" fill="url(#wg-p1)"/>
+            </g>
+            <g transform="translate(0,0)">
+              <path d="M0,42c74,-12 126,10 198,4s124,-10 192,2v24H0z" fill="url(#wg-p2)"/>
+              <path d="M0,54c80,-10 130,8 202,2s120,-6 188,2v14H0z" fill="url(#wg-p3)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="lbl">t = 0 s<span>start</span></div>
+      </div>
+      <div class="fr">
+        <div class="frame">
+          <svg viewBox="0 0 390 72" preserveAspectRatio="none">
+            <g transform="translate(-9,0)">
+              <path d="M0,30c70,-16 124,12 196,6s126,-20 194,-4v40H0z" fill="url(#wg-p1)"/>
+            </g>
+            <g transform="translate(13,0)">
+              <path d="M0,42c74,-12 126,10 198,4s124,-10 192,2v24H0z" fill="url(#wg-p2)"/>
+              <path d="M0,54c80,-10 130,8 202,2s120,-6 188,2v14H0z" fill="url(#wg-p3)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="lbl">t = 8 s<span>mid drift</span></div>
+      </div>
+      <div class="fr">
+        <div class="frame">
+          <svg viewBox="0 0 390 72" preserveAspectRatio="none">
+            <g transform="translate(-18,0)">
+              <path d="M0,30c70,-16 124,12 196,6s126,-20 194,-4v40H0z" fill="url(#wg-p1)"/>
+            </g>
+            <g transform="translate(26,0)">
+              <path d="M0,42c74,-12 126,10 198,4s124,-10 192,2v24H0z" fill="url(#wg-p2)"/>
+              <path d="M0,54c80,-10 130,8 202,2s120,-6 188,2v14H0z" fill="url(#wg-p3)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="lbl">t = 16 s<span>front reversed</span></div>
+      </div>
+  </div>
+
+  <div class="legend">
+    <div class="lt">Four variants</div>
+    <div class="lrow">
+      <img src="assets/wave_variants.png" alt="Wave variants: purple, blue, teal, amber" width="233" height="257">
+      <ul>
+        <li><b style="color:#C13BFF">purple</b> — default · 8 screens</li>
+        <li><b style="color:#3E8BFF">blue</b> — Select Server, Select Payload, Speed</li>
+        <li><b style="color:#12A87E">teal</b> — Home, connected</li>
+        <li><b style="color:#FF8A00">amber</b> — Speed, peak ≥ 150 Mbps</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
