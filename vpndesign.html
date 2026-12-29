@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASADUL V2RAY — app design set</title>
+<title>AiNet VPN — app design set</title>
 <style>
 /* live drift, matching the app: back 22 s, front 14 s, opposite directions */
 @keyframes driftBack{from{transform:translateX(0)}to{transform:translateX(-18px)}}
@@ -199,7 +199,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 <body>
 
 <div class="pagehead">
-  <h1>ASADUL V2RAY — complete design set</h1>
+  <h1>AiNet VPN — complete design set</h1>
   <p>Fifteen screens · one design system · live wave motion</p>
 </div>
 
@@ -330,6 +330,17 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 .flag.tz{background:linear-gradient(135deg,#1EB53A 0 34%,#111 34% 42%,#FCD116 42% 48%,#111 48% 56%,#00A3DD 56%)}
 .flag.ug{background:repeating-linear-gradient(180deg,#111 0 14.2%,#FCDC04 14.2% 28.4%,#D90000 28.4% 42.6%)}
 .flag.us{background:repeating-linear-gradient(180deg,#B22234 0 7.7%,#fff 7.7% 15.4%)}
+.flag.in{background:linear-gradient(180deg,#FF9933 0 33%,#fff 33% 66%,#138808 66%)}
+.flag.jp{background:radial-gradient(circle at 50% 50%,#BC002D 0 30%,#fff 31%)}
+.flag.de{background:linear-gradient(180deg,#111 0 33%,#DD0000 33% 66%,#FFCE00 66%)}
+.flag.ca{background:linear-gradient(90deg,#FF0000 0 25%,#fff 25% 75%,#FF0000 75%)}
+.flag.pl{background:linear-gradient(180deg,#fff 0 50%,#DC143C 50%)}
+.flag.hk{background:radial-gradient(circle at 50% 50%,#fff 0 16%,#DE2910 17%)}
+.flag.gb{background:linear-gradient(90deg,transparent 0 40%,#fff 40% 60%,transparent 60%),linear-gradient(180deg,transparent 0 40%,#fff 40% 60%,transparent 60%),linear-gradient(90deg,transparent 0 44%,#C8102E 44% 56%,transparent 56%),linear-gradient(180deg,transparent 0 44%,#C8102E 44% 56%,transparent 56%),#012169}
+.flag.sg{background:linear-gradient(180deg,#ED2939 0 50%,#fff 50%)}
+.flag.bd{background:radial-gradient(circle at 45% 50%,#F42A41 0 28%,#006A4E 29%)}
+.flag.fr{background:linear-gradient(90deg,#0055A4 0 33%,#fff 33% 66%,#EF4135 66%)}
+.badge.fam{background:#EFEAFF;color:#5B3FD6}
 .flag.us:after{content:"";position:absolute;left:0;top:0;width:54%;height:54%;background:#3C3B6E}
 </style>
 
@@ -342,14 +353,14 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 
     <div class="hero">
       <div class="logo-mark">
-        <svg class="rk"><use href="#i-rocket"/></svg>
-        <div class="wm">ASADUL<b>V2RAY</b></div>
+        <svg class="rk"><use href="#i-shield"/></svg>
+        <div class="wm">AiNet<b>VPN</b></div>
       </div>
     </div>
 
     <div class="sheet">
       <h1>Welcome Back</h1>
-      <p class="sub">Sign in with your <b>ASADUL</b> account to continue</p>
+      <p class="sub">Sign in with your <b>AiNet</b> account to continue</p>
       <div class="divline"><i></i><span>//</span><i></i></div>
 
       <div class="field">
@@ -366,7 +377,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 
       <div class="row-between">
         <span class="remember"><span class="check"><svg><use href="#i-check"/></svg></span>Remember me</span>
-        <a class="forgot" href="#">Forgot Password?</a>
+        <span class="forgot">Device bound</span>
       </div>
 
       <button class="btn-login"><svg><use href="#i-login"/></svg>LOG IN</button>
@@ -378,8 +389,8 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       </div>
 
       <div class="footnote">
-        <div class="brand">— ASADUL V2RAY —</div>
-        <div class="tag">Connect Anywhere, Anytime</div>
+        <div class="brand">— AiNet VPN —</div>
+        <div class="tag">This phone is bound to your account as one session</div>
       </div>
 
       <svg class="waves" viewBox="0 0 390 74" preserveAspectRatio="none">
@@ -392,7 +403,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
   <figcaption>1 · Login</figcaption>
 </figure>
 
-<!-- ================= 2 · SELECT TWEAKS ================= -->
+<!-- ================= 2 · SELECT PROTOCOL ================= -->
 <figure>
   <div class="phone">
     <div class="statusbar on-dark"><span>1:04</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>5%</span></span></div>
@@ -401,8 +412,8 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <div class="bar">
         <span class="circ"><svg><use href="#i-back"/></svg></span>
         <div>
-          <h2>Select <span class="thin">Tweaks</span></h2>
-          <p class="sub2">Choose the tweaks matches your connection</p>
+          <h2>Select <span class="thin">Protocol</span></h2>
+          <p class="sub2">Every protocol, and its port</p>
         </div>
       </div>
       <svg class="art" style="right:2px;top:30px;opacity:.9"><use href="#i-rocket"/></svg>
@@ -412,81 +423,229 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <div class="search"><svg><use href="#i-search"/></svg><span>Search by name or type</span></div>
 
       <div class="segment">
-        <div class="seg on"><svg><use href="#i-menu"/></svg>Recommended</div>
-        <div class="seg"><svg><use href="#i-globe"/></svg>All Networks</div>
+        <div class="seg on"><svg><use href="#i-menu"/></svg>All protocols</div>
+        <div class="seg"><svg><use href="#i-globe"/></svg>By family</div>
       </div>
 
       <div class="rows">
         <div class="item">
-          <span class="flag ao"></span>
+          <span class="flag" style="background:linear-gradient(145deg,#5B7BFF,#2F4BD8);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
           <div class="txt">
-            <div class="name">Angola 🇦🇴 | Africell FR.[2026] <span class="num">1</span><svg style="width:13px;height:13px;color:#F5A623"><use href="#i-bolt"/></svg></div>
-            <div class="sub3">Free Unlimited Internet Enjoy <span class="cy">🌐</span><svg><use href="#i-bolt"/></svg></div>
+            <div class="name">OpenVPN</div>
+            <div class="sub3">port 1194 · UDP / TCP</div>
           </div>
+          <span class="badge fam">standard</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag ao"></span>
+          <span class="flag" style="background:linear-gradient(145deg,#5B7BFF,#2F4BD8);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
           <div class="txt">
-            <div class="name">Angola 🇦🇴 | Africell FR.[2026] <span class="num">2</span></div>
-            <div class="sub3">Free Unlimited Internet Enjoy <span class="cy">🌐</span><svg><use href="#i-bolt"/></svg></div>
+            <div class="name">OpenConnect</div>
+            <div class="sub3">port 443 · TCP + UDP (DTLS)</div>
           </div>
+          <span class="badge fam">standard</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag cg"></span>
+          <span class="flag" style="background:linear-gradient(145deg,#F5A623,#D97706);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
           <div class="txt">
-            <div class="name">Congo | Airtel <span class="num">1</span></div>
-            <div class="sub3">Vollam VPN</div>
+            <div class="name">SlowDNS</div>
+            <div class="sub3">port 53 · UDP</div>
           </div>
+          <span class="badge fam">tunnel</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag ke"></span>
+          <span class="flag" style="background:linear-gradient(145deg,#F5A623,#D97706);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
           <div class="txt">
-            <div class="name">Kenya | Airtel Network <span class="num">1</span></div>
-            <div class="sub3">Unlimited Internet <span class="cy">🌐</span></div>
+            <div class="name">SSH Tunnel</div>
+            <div class="sub3">port 22 · TCP</div>
           </div>
+          <span class="badge fam">tunnel</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag mg"></span>
+          <span class="flag" style="background:linear-gradient(145deg,#2BB8D9,#0E7490);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
           <div class="txt">
-            <div class="name">Madagascar | Airtel <span class="num">1</span></div>
-            <div class="sub3">Vollam VPN</div>
+            <div class="name">Hysteria</div>
+            <div class="sub3">port 36712 · UDP (QUIC)</div>
           </div>
+          <span class="badge fam">quic</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag mg"></span>
+          <span class="flag" style="background:linear-gradient(145deg,#2BB8D9,#0E7490);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
           <div class="txt">
-            <div class="name">Madagascar | Airtel Tv Bundle <span class="num">1</span></div>
-            <div class="sub3">Tv Bundle Working</div>
+            <div class="name">Hysteria2</div>
+            <div class="sub3">port 443 · UDP (QUIC)</div>
           </div>
+          <span class="badge fam">quic</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag tz"></span>
+          <span class="flag" style="background:linear-gradient(145deg,#C13BFF,#8B2BE2);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
           <div class="txt">
-            <div class="name">Tanzania | Airtel FR <span class="num">1</span>
-              <svg style="width:13px;height:13px;color:#25C05B"><use href="#i-check"/></svg></div>
-            <div class="sub3">Free Unlimited Internet Enjoy <span class="cy">🌐</span><svg><use href="#i-bolt"/></svg></div>
+            <div class="name">V2ray</div>
+            <div class="sub3">port 443 · TCP / WS / gRPC / QUIC</div>
           </div>
+          <span class="badge fam">proxy</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag ug"></span>
+          <span class="flag" style="background:linear-gradient(145deg,#C13BFF,#8B2BE2);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
           <div class="txt">
-            <div class="name">Uganda | Airtel TV Data Unlock <span class="num">1</span></div>
-            <div class="sub3">Vollam VPN</div>
+            <div class="name">V2Ray Pro</div>
+            <div class="sub3">port 443 · TCP / UDP / WS / TLS</div>
           </div>
+          <span class="badge fam">proxy</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#C13BFF,#8B2BE2);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">SocksIP</div>
+            <div class="sub3">port 80 + 443 · TCP / SSL</div>
+          </div>
+          <span class="badge fam">proxy</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#C13BFF,#8B2BE2);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">Psiphon</div>
+            <div class="sub3">port 443 · TCP / SSH / OSSH / Meek</div>
+          </div>
+          <span class="badge fam">proxy</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#5B7BFF,#2F4BD8);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">IKEv2</div>
+            <div class="sub3">port 500 + 4500 · UDP</div>
+          </div>
+          <span class="badge fam">standard</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#5B7BFF,#2F4BD8);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">L2TP</div>
+            <div class="sub3">port 1701 + 500, 4500 · UDP</div>
+          </div>
+          <span class="badge fam">standard</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#5B7BFF,#2F4BD8);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">WireGuard</div>
+            <div class="sub3">port 51820 · UDP</div>
+          </div>
+          <span class="badge fam">standard</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#2BB8D9,#0E7490);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">UDP Request</div>
+            <div class="sub3">port 7300 · UDP</div>
+          </div>
+          <span class="badge fam">quic</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#F5A623,#D97706);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">GRE Tunnel</div>
+            <div class="sub3">port 4754 · IP protocol 47</div>
+          </div>
+          <span class="badge fam">tunnel</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#F5A623,#D97706);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">GTP Tunnel</div>
+            <div class="sub3">port 2152 + 2123 · UDP</div>
+          </div>
+          <span class="badge fam">tunnel</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#5B7BFF,#2F4BD8);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">SonicWall</div>
+            <div class="sub3">port 443 · TCP (SSL-VPN)</div>
+          </div>
+          <span class="badge fam">standard</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#5B7BFF,#2F4BD8);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">SSTP</div>
+            <div class="sub3">port 443 · TCP over TLS</div>
+          </div>
+          <span class="badge fam">standard</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#C13BFF,#8B2BE2);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">NaiveProxy</div>
+            <div class="sub3">port 443 · TCP (HTTP/2 over TLS)</div>
+          </div>
+          <span class="badge fam">proxy</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#2BB8D9,#0E7490);display:grid;place-items:center">
+            <svg style="width:17px;height:17px;color:#fff"><use href="#i-shield"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">Tulc</div>
+            <div class="sub3">port 443 · UDP (QUIC)</div>
+          </div>
+          <span class="badge fam">quic</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
       </div>
@@ -497,7 +656,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       </svg>
     </div>
   </div>
-  <figcaption>2 · Select Tweaks</figcaption>
+  <figcaption>2 · Select Protocol</figcaption>
 </figure>
 <!-- ================= 3 · HOME / CONNECT ================= -->
 <figure>
@@ -511,7 +670,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <div class="left">
           <span class="tile"><svg><use href="#i-rocket"/></svg></span>
           <div>
-            <div class="t1">ASADUL V2RAY</div>
+            <div class="t1">AiNet VPN</div>
             <div class="t2">Fast • Secure • Unlimited</div>
           </div>
         </div>
@@ -539,7 +698,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <span class="ic2"><svg><use href="#i-bolt"/></svg></span>
         <div style="flex:1">
           <div class="nm">Auto Select Server <span class="greendot"></span></div>
-          <div class="sb">Matching Servers: 13</div>
+          <div class="sb">Matching Servers: 40</div>
         </div>
         <span class="go"><svg><use href="#i-chev-right"/></svg></span>
       </div>
@@ -548,7 +707,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <span class="ic2"><svg><use href="#i-layers"/></svg></span>
         <div style="flex:1">
           <div class="nm">Auto Select Payload <span class="greendot"></span></div>
-          <div class="sb">Matching payloads: 6</div>
+          <div class="sb">Matching payloads: 40</div>
         </div>
         <span class="go"><svg><use href="#i-chev-right"/></svg></span>
       </div>
@@ -564,9 +723,9 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <div class="expiry">
         <div class="l">
           <span class="tl"><svg><use href="#i-calendar"/></svg></span>
-          <div><div class="k">Account expiry</div><div class="v">2027-02-24</div></div>
+          <div><div class="k">Account expiry</div><div class="v">2027-01-29</div></div>
         </div>
-        <span class="days"><svg><use href="#i-clock"/></svg>62 days left</span>
+        <span class="days"><svg><use href="#i-clock"/></svg>31 days left</span>
       </div>
 
       <div class="statuspill"><span class="d"></span>STATUS :&nbsp; Disconnected</div>
@@ -619,108 +778,110 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <span class="go"><svg><use href="#i-chev-right"/></svg></span>
       </div>
 
-      <div style="text-align:right;font-size:12px;color:#797199;margin:0 0 6px">13 of 15 probed  ·  2 unmeasurable  ·  4.2 s</div>
+      <div style="text-align:right;font-size:12px;color:#797199;margin:0 0 6px">38 of 40 probed  ·  2 unmeasurable  ·  4.2 s</div>
         <div class="rows">
         <div class="item">
-          <span class="flag us"></span>
+          <span class="flag in"></span>
           <div class="txt">
-            <div class="name">SERVER PREMIUM 1 <span class="greendot"></span></div>
-            <div class="sub3">Premium OpenVPN Server <svg><use href="#i-bolt"/></svg><svg><use href="#i-bolt"/></svg></div>
+            <div class="name">India <span class="greendot"></span></div>
+            <div class="sub3">port 1080</div>
           </div>
           <span class="badge auto" style="padding:3px 7px;font-size:9px">BEST</span>
-          <span class="badge vl">VLESS</span>
+          <span class="badge fam">SOCKS</span>
           <span class="ms good">42 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag us"></span>
+          <span class="flag jp"></span>
           <div class="txt">
-            <div class="name">SERVER PREMIUM 2 <span class="greendot"></span></div>
-            <div class="sub3">Premium OpenVPN Server <svg><use href="#i-bolt"/></svg><svg><use href="#i-bolt"/></svg></div>
+            <div class="name">Japan <span class="greendot"></span></div>
+            <div class="sub3">port 1100</div>
           </div>
-          <span class="badge vm">VMESS</span>
+          <span class="badge fam">SOCKS</span>
           <span class="ms good">48 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
           <span class="flag us"></span>
           <div class="txt">
-            <div class="name">Server Ultra 1</div>
-            <div class="sub3">OVPN</div>
+            <div class="name">United States <span class="greendot"></span></div>
+            <div class="sub3">port 10716</div>
           </div>
-          <span class="badge tj">TROJAN</span>
+          <span class="badge fam">SOCKS</span>
           <span class="ms good">58 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag us"></span>
+          <span class="flag de"></span>
           <div class="txt">
-            <div class="name">Server Ultra 2</div>
-            <div class="sub3">OVPN</div>
+            <div class="name">Germany <span class="greendot"></span></div>
+            <div class="sub3">port 11080</div>
           </div>
-          <span class="badge ss">SS</span>
+          <span class="badge fam">SOCKS</span>
           <span class="ms good">63 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag us"></span>
+          <span class="flag gb"></span>
           <div class="txt">
-            <div class="name">Server Ultra 3</div>
-            <div class="sub3">OVPN</div>
+            <div class="name">United Kingdom <span class="greendot"></span></div>
+            <div class="sub3">port 6400</div>
           </div>
-          <span class="badge hy">HY2</span>
+          <span class="badge fam">SOCKS</span>
           <span class="ms good">71 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag us"></span>
+          <span class="flag sg"></span>
           <div class="txt">
-            <div class="name">Server Ultra 4</div>
-            <div class="sub3">OVPN</div>
+            <div class="name">Singapore <span class="greendot"></span></div>
+            <div class="sub3">port 33333</div>
           </div>
-          <span class="badge ov">OVPN</span>
-          <span class="ms mid">96 ms</span>
+          <span class="badge fam">SOCKS</span>
+          <span class="ms good">96 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag us"></span>
+          <span class="flag hk"></span>
           <div class="txt">
-            <div class="name">Server Ultra 5</div>
-            <div class="sub3">OVPN</div>
+            <div class="name">Hong Kong <span class="greendot"></span></div>
+            <div class="sub3">port 1111</div>
           </div>
-          <span class="badge vl">VLESS</span>
+          <span class="badge fam">SOCKS</span>
           <span class="ms mid">118 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
           <span class="flag us"></span>
           <div class="txt">
-            <div class="name">Server Ultra 6</div>
-            <div class="sub3">OVPN</div>
+            <div class="name">VMess WS <span class="greendot"></span></div>
+            <div class="sub3">port 8443</div>
           </div>
-          <span class="badge vm">VMESS</span>
+          <span class="badge fam">VMESS</span>
           <span class="ms mid">134 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
           <span class="flag us"></span>
           <div class="txt">
-            <div class="name">Server Ultra 7</div>
-            <div class="sub3">OVPN</div>
+            <div class="name">VLESS Reality <span class="greendot"></span></div>
+            <div class="sub3">port 8442</div>
           </div>
-          <span class="badge tj">TROJAN</span>
-          <span class="ms bad">156 ms</span>
+          <span class="badge fam">VLESS</span>
+          <span class="ms mid">156 ms</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-      </div>
+        <div class="item">
+          <span class="flag us"></span>
+          <div class="txt">
+            <div class="name">WireGuard <span class="greendot"></span></div>
+            <div class="sub3">port 51820</div>
+          </div>
+          <span class="badge fam">WG</span>
+          <span class="ms bad">172 ms</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        </div>
 
 <svg class="waves" style="height:72px" viewBox="0 0 390 72" preserveAspectRatio="none">
         <path d="M0 30c70-16 124 12 196 6s126-20 194-4v40H0z" fill="url(#wg-b1)"/>
@@ -901,7 +1062,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
     <div class="sethead">
       <div class="topbar">
         <span class="circ"><svg><use href="#i-back"/></svg></span>
-        <div class="brandmini"><b>ASADUL <em>V2RAY</em></b><span>Fast • Secure • Unlimited</span></div>
+        <div class="brandmini"><b>AiNet <em>VPN</em></b><span>Fast • Secure • Unlimited</span></div>
         <span class="circ"><svg><use href="#i-home"/></svg></span>
       </div>
       <div class="settitle">
@@ -963,7 +1124,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <div class="srow">
           <span class="icirc"><svg><use href="#i-info"/></svg></span>
           <div class="st"><b>About App</b><span>App information &amp; version</span></div>
-          <span class="verpill2">Version 1.0.0</span>
+          <span class="verpill2">Version 0.13.0</span>
         </div>
 
         <div class="srow">
@@ -975,7 +1136,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
                 <div class="srow">
           <span class="icirc"><svg><use href="#i-server"/></svg></span>
           <div class="st"><b>Config version</b><span>Active configuration</span></div>
-          <span class="verpill2">v1.0.0</span>
+          <span class="verpill2">v0.13.0</span>
         </div>
 
 <div class="srow">
@@ -986,7 +1147,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       </div>
 
       <button class="exitbtn"><svg><use href="#i-power"/></svg>Exit App</button>
-      <div class="thanks">— Thank you for using <b>ASADUL V2RAY</b> —</div>
+      <div class="thanks">— Thank you for using <b>AiNet VPN</b> —</div>
 
       <svg class="waves" style="height:58px" viewBox="0 0 390 58" preserveAspectRatio="none">
         <path d="M0 30c70-18 124 10 196 4s126-18 194-2v26H0z" fill="url(#wg-p1)"/>
@@ -1007,7 +1168,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <img class="map" src="assets/map_dots.png" alt="">
       <div class="topbar">
         <span class="circ w"><svg><use href="#i-back"/></svg></span>
-        <div class="brandmini"><b>ASADUL <em>V2RAY</em></b><span>Fast • Secure • Unlimited</span></div>
+        <div class="brandmini"><b>AiNet <em>VPN</em></b><span>Fast • Secure • Unlimited</span></div>
         <span class="circ w"><svg><use href="#i-gear"/></svg></span>
       </div>
       <div class="gaugetitle">
@@ -1102,7 +1263,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       </div>
       <div class="biglogo">
         <svg><use href="#i-rocket"/></svg>
-        <div class="wm">ASADUL<b>V2RAY</b></div>
+        <div class="wm">AiNet<b>VPN</b></div>
       </div>
     </div>
 
@@ -1116,24 +1277,24 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <div class="vcard">
         <span class="vthumb">
           <svg><use href="#i-rocket"/></svg>
-          <div class="wm">ASADUL<b>V2RAY</b></div>
+          <div class="wm">AiNet<b>VPN</b></div>
         </span>
         <div class="vr">
-          <div class="nm">ASADUL V2RAY</div>
+          <div class="nm">AiNet VPN</div>
           <div class="lb">Version</div>
-          <div><span class="verpill"><svg><use href="#i-android"/></svg>1.0.0</span><span class="latest"><svg><use href="#i-check"/></svg>Latest Version</span></div>
+          <div><span class="verpill"><svg><use href="#i-android"/></svg>0.13.0</span><span class="latest"><svg><use href="#i-check"/></svg>Latest Version</span></div>
         </div>
       </div>
 
       <div class="inforows">
-        <div class="irow"><span class="ic"><svg><use href="#i-box"/></svg></span><span class="k">App Name</span><span class="v">ASADUL V2RAY</span></div>
-        <div class="irow"><span class="ic"><svg><use href="#i-info"/></svg></span><span class="k">Developer</span><span class="v">ASADUL DEV</span></div>
-        <div class="irow"><span class="ic"><svg><use href="#i-calendar"/></svg></span><span class="k">Release Date</span><span class="v">Dec 25, 2026</span></div>
+        <div class="irow"><span class="ic"><svg><use href="#i-box"/></svg></span><span class="k">App Name</span><span class="v">AiNet VPN</span></div>
+        <div class="irow"><span class="ic"><svg><use href="#i-info"/></svg></span><span class="k">Developer</span><span class="v">AiNet</span></div>
+        <div class="irow"><span class="ic"><svg><use href="#i-calendar"/></svg></span><span class="k">Release Date</span><span class="v">Dec 29, 2026</span></div>
         <div class="irow"><span class="ic"><svg><use href="#i-star"/></svg></span><span class="k">Version Type</span><span class="v ok"><svg><use href="#i-check"/></svg>Stable</span></div>
       </div>
 
       <div class="aboutcard">
-        <span class="rk"><svg><use href="#i-rocket"/></svg></span>
+        <span class="rk"><svg><use href="#i-shield"/></svg></span>
         <div class="tx"><b>About This Version</b><span>Faster, more secure and more stable performance.</span></div>
         <span class="go"><svg><use href="#i-chev-right"/></svg></span>
       </div>
@@ -1219,7 +1380,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 .splash .logo2 svg{width:40px;height:40px;color:#fff}
 .splash .logo2 .wm{margin-top:2px;font-size:14px;font-weight:900;color:#fff;line-height:1}
 .splash .logo2 .wm b{display:block;font-size:12px;letter-spacing:1.6px;color:#C9D6FF}
-.splash .meta{position:absolute;left:0;right:0;bottom:150px;text-align:center}
+.splash .meta{position:absolute;left:0;right:0;bottom:196px;text-align:center}
 .splash .meta h3{margin:0;font-size:23px;font-weight:900;color:var(--navy);letter-spacing:-.2px}
 .splash .meta p{margin:4px 0 0;font-size:12px;color:#6B6485}
 .splash .barwrap{position:absolute;left:13%;right:13%;bottom:104px}
@@ -1246,22 +1407,22 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <div class="hd">
           <span class="avatar"><svg><use href="#i-user"/></svg></span>
           <div style="flex:1">
-            <div class="nm">ASADUL USER</div>
-            <div class="sb">user@asadul.net</div>
+            <div class="nm">AINET USER</div>
+            <div class="sb">user@ainet.vpn</div>
             <div style="margin-top:6px"><span class="planchip"><svg style="width:10px;height:10px"><use href="#i-star"/></svg>PREMIUM</span></div>
           </div>
         </div>
         <div class="meter"><i></i></div>
         <div style="display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:#797199">
-          <span>Expires 2027-02-24</span><span style="color:#5B2BE2;font-weight:800">62 days left</span>
+          <span>Expires 2027-01-29</span><span style="color:#5B2BE2;font-weight:800">31 days left</span>
         </div>
       </div>
 
       <div class="bigcard">
-        <div class="kv"><span class="k">Account ID</span><span class="v">ASD-4471-2290</span></div>
-        <div class="kv"><span class="k">Device limit</span><span class="v">1 of 1 used</span></div>
-        <div class="kv"><span class="k">Data used</span><span class="v">12.4 GB</span></div>
-        <div class="kv"><span class="k">Member since</span><span class="v">Dec 25, 2026</span></div>
+        <div class="kv"><span class="k">Account ID</span><span class="v">AIN-1002-4415</span></div>
+        <div class="kv"><span class="k">Device limit</span><span class="v">1 of 3 used</span></div>
+        <div class="kv"><span class="k">Data used</span><span class="v">0 GB</span></div>
+        <div class="kv"><span class="k">Member since</span><span class="v">Dec 29, 2026</span></div>
         <div class="kv"><span class="k">Status</span><span class="v" style="color:#167E3C">Active</span></div>
       </div>
 
@@ -1451,7 +1612,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <span class="circ"><svg><use href="#i-back"/></svg></span>
         <span class="avatar" style="width:38px;height:38px;border-radius:50%"><svg style="width:18px;height:18px"><use href="#i-shield"/></svg></span>
         <div style="flex:1">
-          <h2 style="font-size:16px">ASADUL Support</h2>
+          <h2 style="font-size:16px">AiNet Support</h2>
           <p class="sub2"><span class="greendot" style="display:inline-block;margin-right:4px"></span>Online now</p>
         </div>
         <span class="circ"><svg><use href="#i-dots"/></svg></span>
@@ -1464,9 +1625,9 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <path d="M0 54c80-10 130 8 202 2s120-6 188 2v14H0z" fill="url(#wg-p3)"/>
       </svg>
     <div class="chat">
-      <div class="bubble in">Hello 👋 Welcome to ASADUL V2RAY support. How can I help you today?</div>
-      <div class="bubble out">My connection keeps dropping on the Airtel tweak.</div>
-      <div class="bubble in">Thanks for the details. Please switch to <b>Auto Select Server</b> and try the Congo payload — it usually holds better on Airtel.</div>
+      <div class="bubble in">Hello 👋 Welcome to AiNet VPN support. How can I help you today?</div>
+      <div class="bubble out">My connection keeps dropping when I switch from Wi-Fi to mobile data.</div>
+      <div class="bubble in">That is a handover, not a dead server. The app now rebuilds the tunnel on the new network and retries on its own — give it about five seconds before switching manually. If it still drops, pick <b>Auto Select Server</b> and a WireGuard or SOCKS5 payload.</div>
       <div class="quickchips">
         <span>Change server</span><span>Account expiry</span><span>Slow speed</span>
       </div>
@@ -1518,70 +1679,87 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
             <svg style="width:18px;height:18px;color:#fff"><use href="#i-bolt"/></svg>
           </span>
           <div class="txt">
-            <div class="name">Airtel FR — Congo <span class="greendot"></span></div>
-            <div class="sub3">Updated today · 6.4 KB</div>
+            <div class="name">SOCKS5 India <span class="greendot"></span></div>
+            <div class="sub3">socksip · Custom SSH</div>
           </div>
-          <span class="badge vl">VLESS</span>
+          <span class="badge ss">SOCKS</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
           <span class="flag" style="background:linear-gradient(145deg,#C13BFF,#8B2BE2);display:grid;place-items:center">
-            <svg style="width:18px;height:18px;color:#fff"><use href="#i-layers"/></svg>
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-globe"/></svg>
           </span>
           <div class="txt">
-            <div class="name">Africell — Angola</div>
-            <div class="sub3">Updated 2 days ago · 5.1 KB</div>
+            <div class="name">SOCKS5 Japan <span class="greendot"></span></div>
+            <div class="sub3">socksip · Custom SSH</div>
           </div>
-          <span class="badge vm">VMESS</span>
+          <span class="badge ss">SOCKS</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
           <span class="flag" style="background:linear-gradient(145deg,#3EA0FF,#2F62D8);display:grid;place-items:center">
             <svg style="width:18px;height:18px;color:#fff"><use href="#i-shield"/></svg>
           </span>
           <div class="txt">
-            <div class="name">Airtel — Kenya</div>
-            <div class="sub3">Updated 3 days ago · 4.8 KB</div>
+            <div class="name">STunnel VLESS Reality</div>
+            <div class="sub3">v2ray-pro · Reality</div>
+          </div>
+          <span class="badge vl">VLESS</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#2BB8D9,#0E7490);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-layers"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">STunnel VMess WS</div>
+            <div class="sub3">v2ray · WebSocket</div>
+          </div>
+          <span class="badge vm">VMESS</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#F472B6,#A21CAF);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-lock"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">STunnel Trojan TLS</div>
+            <div class="sub3">v2ray · Trojan</div>
           </div>
           <span class="badge tj">TROJAN</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
-
         <div class="item">
-          <span class="flag" style="background:linear-gradient(145deg,#FFB020,#FF8A00);display:grid;place-items:center">
+          <span class="flag" style="background:linear-gradient(145deg,#22C55E,#0F766E);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-speed"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">Hysteria2</div>
+            <div class="sub3">hysteria2 · Base Tunnel</div>
+          </div>
+          <span class="badge hy">HY2</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#F5A623,#B45309);display:grid;place-items:center">
+            <svg style="width:18px;height:18px;color:#fff"><use href="#i-wifi"/></svg>
+          </span>
+          <div class="txt">
+            <div class="name">SlowDNS</div>
+            <div class="sub3">slowdns · Standard DNS</div>
+          </div>
+          <span class="badge fam">DNS</span>
+          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
+        </div>
+        <div class="item">
+          <span class="flag" style="background:linear-gradient(145deg,#4338CA,#1E1B4B);display:grid;place-items:center">
             <svg style="width:18px;height:18px;color:#fff"><use href="#i-server"/></svg>
           </span>
           <div class="txt">
-            <div class="name">Vodacom — Tanzania</div>
-            <div class="sub3">Updated 5 days ago · 7.2 KB</div>
+            <div class="name">VPNBook DE220</div>
+            <div class="sub3">openvpn · Direct HTTP</div>
           </div>
           <span class="badge ov">OVPN</span>
-          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
-        </div>
-
-        <div class="item">
-          <span class="flag" style="background:linear-gradient(145deg,#25C05B,#12A87E);display:grid;place-items:center">
-            <svg style="width:18px;height:18px;color:#fff"><use href="#i-globe"/></svg>
-          </span>
-          <div class="txt">
-            <div class="name">MTN — Uganda</div>
-            <div class="sub3">Updated 1 week ago · 5.6 KB</div>
-          </div>
-          <span class="badge ss">SS</span>
-          <span class="go"><svg><use href="#i-chev-right"/></svg></span>
-        </div>
-
-        <div class="item">
-          <span class="flag" style="background:linear-gradient(145deg,#7B5BFF,#4B2BD8);display:grid;place-items:center">
-            <svg style="width:18px;height:18px;color:#fff"><use href="#i-bolt"/></svg>
-          </span>
-          <div class="txt">
-            <div class="name">Telma — Madagascar</div>
-            <div class="sub3">Updated 1 week ago · 6.0 KB</div>
-          </div>
-          <span class="badge hy">HY2</span>
           <span class="go"><svg><use href="#i-chev-right"/></svg></span>
         </div>
       </div>
@@ -1608,7 +1786,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
         <div class="left">
           <span class="tile"><svg><use href="#i-rocket"/></svg></span>
           <div>
-            <div class="t1">ASADUL V2RAY</div>
+            <div class="t1">AiNet VPN</div>
             <div class="t2">Fast • Secure • Unlimited</div>
           </div>
         </div>
@@ -1635,8 +1813,8 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <div class="wcard">
         <span class="ic2"><svg><use href="#i-bolt"/></svg></span>
         <div style="flex:1">
-          <div class="nm">Airtel FR — Congo <span class="greendot"></span></div>
-          <div class="sb">Connected server</div>
+          <div class="nm">SOCKS5 India <span class="greendot"></span></div>
+          <div class="sb">Connected server · socksip · port 1080</div>
         </div>
         <span class="go"><svg><use href="#i-chev-right"/></svg></span>
       </div>
@@ -1644,8 +1822,8 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <div class="wcard">
         <span class="ic2"><svg><use href="#i-layers"/></svg></span>
         <div style="flex:1">
-          <div class="nm">VLESS payload <span class="greendot"></span></div>
-          <div class="sb">Active payload</div>
+          <div class="nm">SOCKS5 India <span class="greendot"></span></div>
+          <div class="sb">Active payload · socksip · Custom SSH</div>
         </div>
         <span class="go"><svg><use href="#i-chev-right"/></svg></span>
       </div>
@@ -1661,9 +1839,9 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <div class="expiry">
         <div class="l">
           <span class="tl"><svg><use href="#i-calendar"/></svg></span>
-          <div><div class="k">Account expiry</div><div class="v">2027-02-24</div></div>
+          <div><div class="k">Account expiry</div><div class="v">2027-01-29</div></div>
         </div>
-        <span class="days"><svg><use href="#i-clock"/></svg>62 days left</span>
+        <span class="days"><svg><use href="#i-clock"/></svg>31 days left</span>
       </div>
 
       <div class="statuspill on"><span class="d"></span>STATUS :&nbsp; Connected</div>
@@ -1695,12 +1873,12 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
       <div class="veil"></div>
 
       <div class="logo2">
-        <svg><use href="#i-rocket"/></svg>
-        <div class="wm">ASADUL<b>V2RAY</b></div>
+        <svg><use href="#i-shield"/></svg>
+        <div class="wm">AiNet<b>VPN</b></div>
       </div>
 
       <div class="meta">
-        <h3>ASADUL V2RAY</h3>
+        <h3>AiNet VPN</h3>
         <p>Fast • Secure • Unlimited</p>
       </div>
 
