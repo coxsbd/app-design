@@ -102,7 +102,11 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 .ico{width:20px;height:20px;flex:none;display:block}
 .chev{width:16px;height:16px;color:#8B7FC0;flex:none}
 /* ============ 1. LOGIN ============ */
-.hero{height:238px;background:url(assets/login_hero.png) center/cover no-repeat;position:relative;flex:none}
+.hero{height:238px;position:relative;flex:none;
+  background:
+    radial-gradient(120% 90% at 18% 8%,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 58%),
+    radial-gradient(90% 80% at 86% 96%,rgba(47,73,232,.55) 0%,rgba(47,73,232,0) 62%),
+    linear-gradient(150deg,#8B2BE2 0%,#5B2BE2 46%,#2F49E8 100%)}
 .logo-mark{
   position:absolute;left:50%;top:84px;transform:translateX(-50%);
   width:104px;height:104px;border-radius:26px;overflow:hidden;
@@ -221,6 +225,61 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
   <p>Fifteen screens · one design system · live wave motion · 20 protocols</p>
 </div>
 
+<!-- ============ colour system (mirrors AinetColors in ainet-vpn/.../ui/Theme.kt) ============ -->
+<section style="max-width:1180px;margin:0 auto 34px">
+  <div style="background:#1B1633;border:1px solid rgba(255,255,255,.10);border-radius:20px;padding:20px 20px 8px">
+    <div style="font-size:13px;font-weight:800;color:#fff;letter-spacing:.3px;margin-bottom:4px">Colour system</div>
+    <p style="margin:0 0 16px;font-size:12px;color:#9C93C4">Every screen below, every button and every status chip draws from these tokens. The same hex values live in the app as <code style="color:#C9B6FF">AinetColors</code>.</p>
+
+    <div style="font-size:11px;font-weight:800;color:#B3A9DA;letter-spacing:.6px;text-transform:uppercase;margin:0 0 8px">Brand ramp</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#7B2CF5"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Purple</div><div style="font-size:10px;color:#9C93C4">#7B2CF5</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#8B2BE2"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Brand</div><div style="font-size:10px;color:#9C93C4">#8B2BE2</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#A63BFF"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Brand light</div><div style="font-size:10px;color:#9C93C4">#A63BFF</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#C13BFF"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Magenta</div><div style="font-size:10px;color:#9C93C4">#C13BFF</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#3967FF"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Blue</div><div style="font-size:10px;color:#9C93C4">#3967FF</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#4C1D95"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Brand deep</div><div style="font-size:10px;color:#9C93C4">#4C1D95</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#F4F1FD;border:1px solid #EFEBFA"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Brand soft</div><div style="font-size:10px;color:#9C93C4">#F4F1FD</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#EDE7FC;border:1px solid #EFEBFA"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Brand wash</div><div style="font-size:10px;color:#9C93C4">#EDE7FC</div></div>
+    </div>
+
+    <div style="font-size:11px;font-weight:800;color:#B3A9DA;letter-spacing:.6px;text-transform:uppercase;margin:0 0 8px">Text ramp</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#1E1550"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Ink</div><div style="font-size:10px;color:#9C93C4">#1E1550</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#2B2170"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Ink soft</div><div style="font-size:10px;color:#9C93C4">#2B2170</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#6B6485"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Muted</div><div style="font-size:10px;color:#9C93C4">#6B6485</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#736995"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Faint</div><div style="font-size:10px;color:#9C93C4">#736995</div></div>
+    </div>
+
+    <div style="font-size:11px;font-weight:800;color:#B3A9DA;letter-spacing:.6px;text-transform:uppercase;margin:0 0 8px">Surfaces</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#F7F5FF;border:1px solid #EFEBFA"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Page</div><div style="font-size:10px;color:#9C93C4">#F7F5FF</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#FFFFFF;border:1px solid #EFEBFA"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Card</div><div style="font-size:10px;color:#9C93C4">#FFFFFF</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#F6F4FC;border:1px solid #EFEBFA"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Field</div><div style="font-size:10px;color:#9C93C4">#F6F4FC</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#EFEBFA"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Border</div><div style="font-size:10px;color:#9C93C4">#EFEBFA</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#DCD5F2"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Disabled fill</div><div style="font-size:10px;color:#9C93C4">#DCD5F2</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#E7E3F6"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Track</div><div style="font-size:10px;color:#9C93C4">#E7E3F6</div></div>
+    </div>
+
+    <div style="font-size:11px;font-weight:800;color:#B3A9DA;letter-spacing:.6px;text-transform:uppercase;margin:0 0 8px">Status</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#16A34A"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Online</div><div style="font-size:10px;color:#9C93C4">#16A34A · soft #E7F9EE</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#B45309"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Warning</div><div style="font-size:10px;color:#9C93C4">#B45309 · soft #FEF3E2</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#DC2626"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Danger</div><div style="font-size:10px;color:#9C93C4">#DC2626 · soft #FDECEC</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#FACC15"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Accent gold</div><div style="font-size:10px;color:#9C93C4">#FACC15</div></div>
+      <div style="width:150px"><div style="height:64px;border-radius:14px;background:#5EEAD4"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Accent teal</div><div style="font-size:10px;color:#9C93C4">#5EEAD4</div></div>
+    </div>
+
+    <div style="font-size:11px;font-weight:800;color:#B3A9DA;letter-spacing:.6px;text-transform:uppercase;margin:0 0 8px">Gradients</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div style="width:236px"><div style="height:64px;border-radius:14px;background:linear-gradient(95deg,#8B2BE2 0%,#6B2BEA 40%,#3967FF 100%)"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Button / banner</div><div style="font-size:10px;color:#9C93C4">95° · #8B2BE2 → #6B2BEA → #3967FF</div></div>
+      <div style="width:236px"><div style="height:64px;border-radius:14px;background:linear-gradient(120deg,#7B2CF5 0%,#8B2BE2 45%,#A63BFF 100%)"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Header</div><div style="font-size:10px;color:#9C93C4">120° · #7B2CF5 → #8B2BE2 → #A63BFF</div></div>
+      <div style="width:236px"><div style="height:64px;border-radius:14px;background:linear-gradient(150deg,#8B2BE2 0%,#5B2BE2 46%,#2F49E8 100%)"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Hero / logo tile</div><div style="font-size:10px;color:#9C93C4">150° · #8B2BE2 → #5B2BE2 → #2F49E8</div></div>
+      <div style="width:236px"><div style="height:64px;border-radius:14px;background:linear-gradient(180deg,#F1E8FF 0%,#FBFAFF 44%,#FFFFFF 72%)"></div><div style="font-size:11px;color:#fff;font-weight:700;margin-top:6px">Page glow</div><div style="font-size:10px;color:#9C93C4">180° · #F1E8FF → #FBFAFF → #FFFFFF</div></div>
+    </div>
+  </div>
+</section>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-user" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.1 0-7 2.1-7 4.8V21h14v-2.2C19 16.1 16.1 14 12 14Z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1Zm2 0h6V8a3 3 0 0 0-6 0v2Zm3 4a1.7 1.7 0 0 0-.8 3.2V19h1.6v-1.8A1.7 1.7 0 0 0 12 14Z"/></symbol>
@@ -263,7 +322,10 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 <style>
 /* ============ 3. HOME ============ */
 .home{background:var(--bg);position:relative;flex:1;padding:0 0 0;overflow:hidden}
-.home .map{position:absolute;left:-6%;top:120px;width:112%;opacity:.55;pointer-events:none}
+.home .map{position:absolute;left:-6%;top:120px;width:112%;height:210px;opacity:.55;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(124,58,237,.55) 1.1px,transparent 1.2px);background-size:9px 9px;
+  -webkit-mask-image:radial-gradient(70% 62% at 50% 46%,#000 0%,rgba(0,0,0,.35) 62%,transparent 100%);
+  mask-image:radial-gradient(70% 62% at 50% 46%,#000 0%,rgba(0,0,0,.35) 62%,transparent 100%)}
 .hhead{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;
   padding:34px 16px 8px}
 .hhead .left{display:flex;align-items:center;gap:10px}
@@ -691,7 +753,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
     <div class="statusbar"><span>12:53</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
 
     <div class="home">
-      <img class="map" src="assets/map_dots.png" alt="">
+      <div class="map"></div>
 
       <div class="hhead">
         <div class="left">
@@ -923,7 +985,10 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 
 <style>
 /* ============ 5 · SETTINGS ============ */
-.sethead{position:relative;flex:none;height:206px;background:url(assets/settings_hero.png) center/cover no-repeat,#6B2BEA}
+.sethead{position:relative;flex:none;height:206px;background:
+    radial-gradient(110% 90% at 12% 6%,rgba(255,255,255,.26) 0%,rgba(255,255,255,0) 58%),
+    radial-gradient(90% 80% at 90% 100%,rgba(47,73,232,.5) 0%,rgba(47,73,232,0) 60%),
+    linear-gradient(150deg,#8B2BE2 0%,#6B2BEA 50%,#3A31E4 100%)}
 .sethead .topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:32px 14px 0}
 .sethead .brandmini{text-align:center;line-height:1.1}
 .sethead .brandmini b{font-size:15.5px;font-weight:900;color:#fff;letter-spacing:.3px}
@@ -962,7 +1027,10 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 .thanks b{color:var(--violet);font-style:italic}
 /* ============ 6 · SPEED ============ */
 .sphead{position:relative;flex:none;height:186px;background:#F7F5FF;overflow:hidden}
-.sphead .map{position:absolute;left:-8%;top:-16px;width:116%;opacity:.6}
+.sphead .map{position:absolute;left:-8%;top:-16px;width:116%;height:190px;opacity:.6;
+  background-image:radial-gradient(circle,rgba(255,255,255,.85) 1.1px,transparent 1.2px);background-size:9px 9px;
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 50%,#000 0%,rgba(0,0,0,.3) 64%,transparent 100%);
+  mask-image:radial-gradient(70% 60% at 50% 50%,#000 0%,rgba(0,0,0,.3) 64%,transparent 100%)}
 .sphead .topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:32px 14px 0}
 .sphead .brandmini{text-align:center;line-height:1.1}
 .sphead .brandmini b{font-size:15.5px;font-weight:900;color:var(--navy)}
@@ -1007,7 +1075,10 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 .tipcard .t span{display:block;font-size:10.5px;color:#4A3F7A;margin-top:1px}
 .tipcard .go{background:#fff}
 /* ============ 7 · APP VERSION ============ */
-.avhead{position:relative;flex:none;height:250px;background:url(assets/login_hero.png) center/cover no-repeat,#FBFAFF}
+.avhead{position:relative;flex:none;height:250px;background:
+    radial-gradient(110% 80% at 50% 0%,rgba(139,43,226,.22) 0%,rgba(139,43,226,0) 62%),
+    radial-gradient(90% 70% at 50% 100%,rgba(47,73,232,.14) 0%,rgba(47,73,232,0) 60%),
+    linear-gradient(180deg,#F3EBFF 0%,#FBFAFF 62%,#FFFFFF 100%)}
 .avhead .topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:32px 14px 0}
 .avhead .circ.w{background:#fff;box-shadow:0 6px 16px rgba(90,60,190,.18);border:0}
 .avhead .circ.w svg{color:var(--violet)}
@@ -1201,7 +1272,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
     <div class="statusbar"><span>1:08</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>5%</span></span></div>
 
     <div class="sphead">
-      <img class="map" src="assets/map_dots.png" alt="">
+      <div class="map"></div>
       <div class="topbar">
         <span class="circ w"><svg><use href="#i-back"/></svg></span>
         <div class="brandmini"><b>AiNet <em>VPN</em></b><span>Fast • Secure • Unlimited</span></div>
@@ -1408,7 +1479,10 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
 .ring.on{background:linear-gradient(140deg,rgba(31,199,154,.75),rgba(62,107,255,.4),rgba(37,214,166,.75)) border-box}
 /* splash */
 .splash{position:relative;flex:1;overflow:hidden}
-.splash .bg{position:absolute;inset:0;background:url(assets/login_hero.png) center/cover no-repeat,#FBFAFF}
+.splash .bg{position:absolute;inset:0;background:
+    radial-gradient(110% 70% at 50% 0%,rgba(139,43,226,.20) 0%,rgba(139,43,226,0) 64%),
+    radial-gradient(90% 60% at 50% 100%,rgba(47,73,232,.12) 0%,rgba(47,73,232,0) 62%),
+    linear-gradient(180deg,#F1E8FF 0%,#FBFAFF 44%,#FFFFFF 72%)}
 .splash .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(126,60,220,.20) 0%,rgba(255,255,255,.55) 42%,#fff 62%)}
 .splash .logo2{position:absolute;left:50%;top:186px;transform:translateX(-50%);width:126px;height:126px;border-radius:32px;
   background:linear-gradient(145deg,#8B2BE2,#5B2BE2 45%,#2F49E8);display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -1825,7 +1899,7 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
     <div class="statusbar"><span>1:12</span><span class="right"><span>VoLTE 4G</span><span class="dot"></span><span>4%</span></span></div>
 
     <div class="home">
-      <img class="map" src="assets/map_dots.png" alt="">
+      <div class="map"></div>
 
       <div class="hhead">
         <div class="left">
@@ -1989,7 +2063,24 @@ figcaption{margin-top:14px;text-align:center;font-size:12.5px;color:#B3A9DA;lett
   <div class="legend">
     <div class="lt">Four variants</div>
     <div class="lrow">
-      <img src="assets/wave_variants.png" alt="Wave variants: purple, blue, teal, amber" width="233" height="257">
+      <svg width="233" height="257" viewBox="0 0 233 257" role="img" aria-label="Wave variants: purple, blue, teal, amber">
+        <defs>
+          <linearGradient id="wv-p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8B2BE2"/><stop offset="1" stop-color="#3A6BFF"/></linearGradient>
+          <linearGradient id="wv-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A6BFF"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
+          <linearGradient id="wv-t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14B8A6"/><stop offset="1" stop-color="#7CFFC4"/></linearGradient>
+          <linearGradient id="wv-a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#FCD34D"/></linearGradient>
+        </defs>
+        <g>
+          <rect x="0" y="0" width="233" height="52" rx="14" fill="#0E0A1F"/>
+          <path d="M0,30c38,-16 70,8 116,4s84,-14 117,-6v24H0z" fill="url(#wv-p)"/>
+          <rect x="0" y="68" width="233" height="52" rx="14" fill="#0E0A1F"/>
+          <path d="M0,98c38,-16 70,8 116,4s84,-14 117,-6v24H0z" fill="url(#wv-b)"/>
+          <rect x="0" y="136" width="233" height="52" rx="14" fill="#0E0A1F"/>
+          <path d="M0,166c38,-16 70,8 116,4s84,-14 117,-6v24H0z" fill="url(#wv-t)"/>
+          <rect x="0" y="204" width="233" height="52" rx="14" fill="#0E0A1F"/>
+          <path d="M0,234c38,-16 70,8 116,4s84,-14 117,-6v24H0z" fill="url(#wv-a)"/>
+        </g>
+      </svg>
       <ul>
         <li><b style="color:#C13BFF">purple</b> — default · 8 screens</li>
         <li><b style="color:#3E8BFF">blue</b> — Select Server, Select Payload, Speed</li>
